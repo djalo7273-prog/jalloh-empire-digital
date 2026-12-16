@@ -117,6 +117,34 @@
       <p id="status" role="status"></p>
     </form>
 
+<section class="business-form" id="salesSection">
+  <h2>REGISTO DE VENDAS</h2>
+
+  <form id="salesForm">
+    <label for="product">Produto ou serviço</label>
+    <input id="product" type="text" required maxlength="100"
+      placeholder="Nome do produto">
+
+    <label for="quantity">Quantidade</label>
+    <input id="quantity" type="number" min="1" step="1"
+      required placeholder="Ex.: 2">
+
+    <label for="price">Preço unitário (FCFA)</label>
+    <input id="price" type="number" min="0" step="1"
+      required placeholder="Ex.: 5000">
+
+    <p>Total da venda: <strong id="salePreview">0 FCFA</strong></p>
+
+    <button type="submit">REGISTAR VENDA</button>
+    <p id="salesStatus" role="status"></p>
+  </form>
+
+  <h3>Histórico de vendas</h3>
+  <p id="salesCount">Vendas registadas: 0</p>
+  <p id="salesTotal">Total acumulado: 0 FCFA</p>
+  <div id="salesList"></div>
+</section>
+
     <section class="records">
       <h2>Registos guardados</h2>
       <p id="recordCount">Total: 0</p>
@@ -129,6 +157,112 @@
     <p>BUSINESS CONTROL — Protótipo em desenvolvimento</p>
     <p><a href="index.html">Voltar ao painel principal</a></p>
   </footer>
+
+    const SALES_KEY = "jalloh_sales_records_v1";
+
+    const salesForm = document.getElementById("salesForm");
+    const productInput = document.getElementById("product");
+    const quantityInput = document.getElementById("quantity");
+    const priceInput = document.getElementById("price");
+    const salePreview = document.getElementById("salePreview");
+    const salesList = document.getElementById("salesList");
+    const salesCount = document.getElementById("salesCount");
+    const salesTotal = document.getElementById("salesTotal");
+    const salesStatus = document.getElementById("salesStatus");
+
+    function loadSales() {
+      try {
+        const data = JSON.parse(localStorage.getItem(SALES_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function updatePreview() {
+      const quantity = Number(quantityInput.value);
+      const price = Number(priceInput.value);
+      const total = quantity * price;
+
+      salePreview.textContent =
+        Number.isFinite(total) ? total.toLocaleString("pt-PT") + " FCFA" : "0 FCFA";
+    }
+
+    quantityInput.addEventListener("input", updatePreview);
+    priceInput.addEventListener("input", updatePreview);
+
+    function showSales() {
+      const sales = loadSales();
+      const total = sales.reduce((sum, sale) => sum + sale.total, 0);
+
+      salesList.replaceChildren();
+      salesCount.textContent = "Vendas registadas: " + sales.length;
+      salesTotal.textContent =
+        "Total acumulado: " + total.toLocaleString("pt-PT") + " FCFA";
+
+      if (sales.length === 0) {
+        salesList.textContent = "Ainda não existem vendas.";
+        return;
+      }
+
+      sales.forEach((sale) => {
+        const item = document.createElement("article");
+        item.className = "record";
+
+        const heading = document.createElement("h3");
+        heading.textContent = sale.product;
+
+        const details = document.createElement("p");
+        details.textContent =
+          sale.quantity + " × " +
+          sale.price.toLocaleString("pt-PT") +
+          " FCFA = " +
+          sale.total.toLocaleString("pt-PT") + " FCFA";
+
+        item.append(heading, details);
+        salesList.appendChild(item);
+      });
+    }
+
+    salesForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const product = productInput.value.trim();
+      const quantity = Number(quantityInput.value);
+      const price = Number(priceInput.value);
+      const total = quantity * price;
+
+      if (!product || !Number.isSafeInteger(quantity) ||
+          quantity < 1 || !Number.isSafeInteger(price) ||
+          price < 0 || !Number.isSafeInteger(total)) {
+        salesStatus.textContent = "Verifica os dados da venda.";
+        return;
+      }
+
+      try {
+        const sales = loadSales();
+
+        sales.push({
+          id: Date.now().toString(),
+          product,
+          quantity,
+          price,
+          total,
+          date: new Date().toISOString()
+        });
+
+        localStorage.setItem(SALES_KEY, JSON.stringify(sales));
+
+        salesForm.reset();
+        updatePreview();
+        salesStatus.textContent = "Venda registada com sucesso!";
+        showSales();
+      } catch {
+        salesStatus.textContent = "Não foi possível guardar a venda.";
+      }
+    });
+
+    showSales();
 
   <script>
     const STORAGE_KEY = "jalloh_business_records_v1";
