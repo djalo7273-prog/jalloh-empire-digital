@@ -111,8 +111,10 @@
 
   <form class="form-box" id="salesForm">
 
-    <label for="product">Produto ou serviço</label>
-    <input id="product" required maxlength="100">
+    <label for="product">Produto do inventário</label>
+<select id="product" required>
+  <option value="">Selecionar produto</option>
+</select>
 
     <label for="quantity">Quantidade</label>
     <input id="quantity" type="number" min="1" step="1" required>
