@@ -253,6 +253,29 @@ businessForm.addEventListener("submit", event => {
 
 const salesForm = document.getElementById("salesForm");
 const productInput = document.getElementById("product");
+  
+const STOCK_KEY = "jalloh_stock_records_v1";
+
+function loadStockProducts() {
+  const products = JSON.parse(
+    localStorage.getItem(STOCK_KEY) || "[]"
+  );
+
+  productInput.replaceChildren();
+
+  const firstOption = document.createElement("option");
+  firstOption.value = "";
+  firstOption.textContent = "Selecionar produto";
+  productInput.appendChild(firstOption);
+
+  products.forEach(product => {
+    const option = document.createElement("option");
+    option.value = product.id;
+    option.textContent = product.name;
+    productInput.appendChild(option);
+  });
+}
+
 const quantityInput = document.getElementById("quantity");
 const priceInput = document.getElementById("price");
 const salePreview = document.getElementById("salePreview");
@@ -363,6 +386,7 @@ salesForm.addEventListener("submit", event => {
 
 showBusinesses();
 showSales();
+loadStockProducts();
 updatePreview();
 
 </script>
