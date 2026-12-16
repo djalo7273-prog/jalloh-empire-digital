@@ -1,98 +1,152 @@
 
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#06101f">
-<title>BUSINESS CONTROL | JALLOH EMPIRE</title>
-<link rel="stylesheet" href="assets/css/styles.css">
-<style>
-.form-box,.records{max-width:650px;margin:24px auto;padding:20px;background:#101e32;border-radius:14px}
-label{display:block;margin:14px 0 6px;color:white}
-input,select{width:100%;padding:13px;background:#071426;color:white;border:1px solid #34506d;border-radius:8px;box-sizing:border-box}
-button{padding:13px;margin-top:14px;width:100%;border:0;border-radius:8px;background:#d6ad50;color:#071426;font-weight:bold}
-.record{padding:12px 0;border-bottom:1px solid #34506d;color:white;overflow-wrap:anywhere}
-.delete{background:#8b3030;color:white}
-.status{color:#d6ad50}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06101f">
+  <title>BUSINESS CONTROL | JALLOH EMPIRE</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+
+  <style>
+    .form-box, .records {
+      max-width: 650px;
+      margin: 24px auto;
+      padding: 20px;
+      background: #101e32;
+      border-radius: 14px;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      color: white;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      background: #071426;
+      color: white;
+      border: 1px solid #34506d;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 13px;
+      margin-top: 14px;
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: #d6ad50;
+      color: #071426;
+      font-weight: bold;
+    }
+
+    .record {
+      padding: 12px 0;
+      border-bottom: 1px solid #34506d;
+      color: white;
+      overflow-wrap: anywhere;
+    }
+
+    .delete {
+      background: #8b3030;
+      color: white;
+    }
+
+    .status {
+      color: #d6ad50;
+    }
+  </style>
 </head>
+
 <body>
 
 <header>
-<h1>BUSINESS CONTROL</h1>
-<p>JALLOH EMPIRE DIGITAL</p>
+  <h1>BUSINESS CONTROL</h1>
+  <p>JALLOH EMPIRE DIGITAL</p>
 </header>
 
 <main>
-<h2>Empresas e clientes</h2>
 
-<form class="form-box" id="businessForm">
-<label for="type">Tipo</label>
-<select id="type">
-<option>Empresa</option>
-<option>Cliente</option>
-</select>
+  <h2>Empresas e clientes</h2>
 
-<label for="name">Nome</label>
-<input id="name" required maxlength="100">
+  <form class="form-box" id="businessForm">
 
-<label for="responsible">Responsável</label>
-<input id="responsible" maxlength="100">
+    <label for="type">Tipo</label>
+    <select id="type">
+      <option>Empresa</option>
+      <option>Cliente</option>
+    </select>
 
-<label for="phone">Telefone</label>
-<input id="phone" type="tel" maxlength="30">
+    <label for="name">Nome</label>
+    <input id="name" required maxlength="100">
 
-<label for="email">E-mail</label>
-<input id="email" type="email" maxlength="120">
+    <label for="responsible">Responsável</label>
+    <input id="responsible" maxlength="100">
 
-<label for="location">Localização</label>
-<input id="location" maxlength="120">
+    <label for="phone">Telefone</label>
+    <input id="phone" type="tel" maxlength="30">
 
-<button type="submit">GUARDAR REGISTO</button>
-<p id="businessStatus" class="status" role="status"></p>
-</form>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" maxlength="120">
 
-<section class="records">
-<h2>Registos de empresas e clientes</h2>
-<p id="recordCount">Total: 0</p>
-<div id="recordList"></div>
-</section>
+    <label for="location">Localização</label>
+    <input id="location" maxlength="120">
 
-<h2>Registo de vendas</h2>
+    <button type="submit">GUARDAR REGISTO</button>
+    <p id="businessStatus" class="status" role="status"></p>
 
-<form class="form-box" id="salesForm">
-<label for="product">Produto ou serviço</label>
-<input id="product" required maxlength="100">
+  </form>
 
-<label for="quantity">Quantidade</label>
-<input id="quantity" type="number" min="1" step="1" required>
+  <section class="records">
+    <h2>Registos de empresas e clientes</h2>
+    <p id="recordCount">Total: 0</p>
+    <div id="recordList"></div>
+  </section>
 
-<label for="price">Preço unitário (FCFA)</label>
-<input id="price" type="number" min="0" step="1" required>
+  <h2>Registo de vendas</h2>
 
-<p>Total da venda: <strong id="salePreview">0 FCFA</strong></p>
+  <form class="form-box" id="salesForm">
 
-<button type="submit">REGISTAR VENDA</button>
-<p id="salesStatus" class="status" role="status"></p>
-</form>
+    <label for="product">Produto ou serviço</label>
+    <input id="product" required maxlength="100">
 
-<section class="records">
-<h2>Histórico de vendas</h2>
-<p id="salesCount">Vendas registadas: 0</p>
-<p id="salesTotal">Total acumulado: 0 FCFA</p>
-<div id="salesList"></div>
-</section>
+    <label for="quantity">Quantidade</label>
+    <input id="quantity" type="number" min="1" step="1" required>
+
+    <label for="price">Preço unitário (FCFA)</label>
+    <input id="price" type="number" min="0" step="1" required>
+
+    <p>Total da venda:
+      <strong id="salePreview">0 FCFA</strong>
+    </p>
+
+    <button type="submit">REGISTAR VENDA</button>
+    <p id="salesStatus" class="status" role="status"></p>
+
+  </form>
+
+  <section class="records">
+    <h2>Histórico de vendas</h2>
+    <p id="salesCount">Vendas registadas: 0</p>
+    <p id="salesTotal">Total acumulado: 0 FCFA</p>
+    <div id="salesList"></div>
+  </section>
+
 </main>
 
 <footer>
-<p>JALLOH EMPIRE DIGITAL © 2026</p>
-<p>BUSINESS CONTROL — Protótipo em desenvolvimento</p>
-<p><a href="index.html">Voltar ao painel principal</a></p>
+  <p>JALLOH EMPIRE DIGITAL © 2026</p>
+  <p>BUSINESS CONTROL — Protótipo em desenvolvimento</p>
+  <p><a href="index.html">Voltar ao painel principal</a></p>
 </footer>
 
 <script>
+"use strict";
+
 const BUSINESS_KEY = "jalloh_business_records_v1";
 const SALES_KEY = "jalloh_sales_records_v1";
 
@@ -118,10 +172,11 @@ const businessStatus = document.getElementById("businessStatus");
 
 function showBusinesses() {
   const records = readData(BUSINESS_KEY);
+
   recordList.replaceChildren();
   recordCount.textContent = "Total: " + records.length;
 
-  if (!records.length) {
+  if (records.length === 0) {
     recordList.textContent = "Ainda não existem registos.";
     return;
   }
@@ -152,9 +207,11 @@ function showBusinesses() {
     remove.addEventListener("click", () => {
       if (!confirm("Eliminar este registo?")) return;
 
-      writeData(BUSINESS_KEY,
+      writeData(
+        BUSINESS_KEY,
         readData(BUSINESS_KEY).filter(r => r.id !== record.id)
       );
+
       showBusinesses();
     });
 
@@ -180,11 +237,13 @@ businessForm.addEventListener("submit", event => {
     const records = readData(BUSINESS_KEY);
     records.push(record);
     writeData(BUSINESS_KEY, records);
+
     businessForm.reset();
     businessStatus.textContent = "Registo guardado com sucesso!";
     showBusinesses();
-  } catch {
+  } catch (error) {
     businessStatus.textContent = "Erro ao guardar registo.";
+    console.error(error);
   }
 });
 
@@ -206,7 +265,8 @@ function updatePreview() {
   const total = quantity * price;
 
   salePreview.textContent =
-    (Number.isFinite(total) ? total : 0).toLocaleString("pt-PT") + " FCFA";
+    (Number.isFinite(total) ? total : 0).toLocaleString("pt-PT") +
+    " FCFA";
 }
 
 quantityInput.addEventListener("input", updatePreview);
@@ -214,14 +274,19 @@ priceInput.addEventListener("input", updatePreview);
 
 function showSales() {
   const sales = readData(SALES_KEY);
-  const total = sales.reduce((sum, sale) => sum + sale.total, 0);
+
+  const total = sales.reduce(
+    (sum, sale) => sum + Number(sale.total || 0),
+    0
+  );
 
   salesList.replaceChildren();
+
   salesCount.textContent = "Vendas registadas: " + sales.length;
   salesTotal.textContent =
     "Total acumulado: " + total.toLocaleString("pt-PT") + " FCFA";
 
-  if (!sales.length) {
+  if (sales.length === 0) {
     salesList.textContent = "Ainda não existem vendas.";
     return;
   }
@@ -235,8 +300,11 @@ function showSales() {
 
     const details = document.createElement("p");
     details.textContent =
-      sale.quantity + " × " + sale.price.toLocaleString("pt-PT") +
-      " FCFA = " + sale.total.toLocaleString("pt-PT") + " FCFA";
+      sale.quantity + " × " +
+      sale.price.toLocaleString("pt-PT") +
+      " FCFA = " +
+      sale.total.toLocaleString("pt-PT") +
+      " FCFA";
 
     item.append(title, details);
     salesList.appendChild(item);
@@ -251,15 +319,21 @@ salesForm.addEventListener("submit", event => {
   const price = Number(priceInput.value);
   const total = quantity * price;
 
-  if (!product || !Number.isSafeInteger(quantity) || quantity < 1 ||
-      !Number.isSafeInteger(price) || price < 0 ||
-      !Number.isSafeInteger(total)) {
+  if (
+    !product ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    !Number.isSafeInteger(price) ||
+    price < 0 ||
+    !Number.isSafeInteger(total)
+  ) {
     salesStatus.textContent = "Verifica os dados da venda.";
     return;
   }
 
   try {
     const sales = readData(SALES_KEY);
+
     sales.push({
       id: Date.now().toString(),
       product,
@@ -270,17 +344,25 @@ salesForm.addEventListener("submit", event => {
     });
 
     writeData(SALES_KEY, sales);
+
     salesForm.reset();
     updatePreview();
+
     salesStatus.textContent = "Venda registada com sucesso!";
     showSales();
-  } catch {
-    salesStatus.textContent = "Erro ao guardar venda.";
+
+  } catch (error) {
+    salesStatus.textContent = "Não foi possível guardar a venda.";
+    console.error(error);
   }
 });
 
+// INICIALIZAÇÃO
+
 showBusinesses();
 showSales();
+updatePreview();
+
 </script>
 
 </body>
