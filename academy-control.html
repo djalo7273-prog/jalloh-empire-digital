@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACADEMY CONTROL | JALLOH EMPIRE</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <main class="container">
+    <header>
+      <h1>ACADEMY CONTROL</h1>
+      <p>JALLOH EMPIRE DIGITAL</p>
+      <p>Gestão de formação e estudantes</p>
+    </header>
+
+    <section class="module">
+      <h2>Registar estudante</h2>
+      <form id="studentForm">
+        <label for="studentName">Nome completo</label>
+        <input id="studentName" type="text" required>
+
+        <label for="studentPhone">Contacto</label>
+        <input id="studentPhone" type="tel">
+
+        <label for="studentCourse">Curso</label>
+        <input id="studentCourse" type="text" required>
+
+        <button type="submit">Registar estudante</button>
+      </form>
+      <p id="studentStatus" role="status"></p>
+    </section>
+
+    <section class="module">
+      <h2>Estudantes registados</h2>
+      <p>Total de estudantes: <strong id="studentCount">0</strong></p>
+      <div id="studentList"></div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const ACADEMY_KEY = "jalloh_academy_students_v1";
+
+    const studentForm = document.getElementById("studentForm");
+    const studentName = document.getElementById("studentName");
+    const studentPhone = document.getElementById("studentPhone");
+    const studentCourse = document.getElementById("studentCourse");
+    const studentStatus = document.getElementById("studentStatus");
+    const studentList = document.getElementById("studentList");
+    const studentCount = document.getElementById("studentCount");
+
+    function getStudents() {
+      try {
+        const data = JSON.parse(localStorage.getItem(ACADEMY_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error("Erro ao carregar estudantes:", error);
+        return [];
+      }
+    }
+
+    function showStudents() {
+      const students = getStudents();
+      studentList.replaceChildren();
+      studentCount.textContent = String(students.length);
+
+      if (students.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = "Ainda não existem estudantes registados.";
+        studentList.appendChild(message);
+        return;
+      }
+
+      students.forEach((student) => {
+        const card = document.createElement("article");
+        card.className = "module";
+
+        const name = document.createElement("h3");
+        name.textContent = student.name;
+
+        const course = document.createElement("p");
+        course.textContent = "Curso: " + student.course;
+
+        const phone = document.createElement("p");
+        phone.textContent = "Contacto: " + (student.phone || "Não indicado");
+
+        const date = document.createElement("small");
+        date.textContent = "Registado em: " + student.date;
+
+        card.append(name, course, phone, date);
+        studentList.appendChild(card);
+      });
+    }
+
+    studentForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const name = studentName.value.trim();
+      const phone = studentPhone.value.trim();
+      const course = studentCourse.value.trim();
+
+      if (!name || !course) {
+        studentStatus.textContent = "Preenche o nome e o curso.";
+        return;
+      }
+
+      const students = getStudents();
+
+      students.push({
+        id: Date.now(),
+        name,
+        phone,
+        course,
+        date: new Date().toLocaleString("pt-PT")
+      });
+
+      try {
+        localStorage.setItem(ACADEMY_KEY, JSON.stringify(students));
+        studentForm.reset();
+        studentStatus.textContent = "Estudante registado com sucesso!";
+        showStudents();
+      } catch (error) {
+        console.error("Erro ao guardar estudante:", error);
+        studentStatus.textContent = "Não foi possível guardar o estudante.";
+      }
+    });
+
+    showStudents();
+  </script>
+
+</body>
+</html>
