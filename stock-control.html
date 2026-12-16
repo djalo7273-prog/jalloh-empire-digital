@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06101f">
+  <title>STOCK CONTROL | JALLOH EMPIRE</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .stock-box {
+      max-width: 650px;
+      margin: 24px auto;
+      padding: 20px;
+      background: #101e32;
+      border-radius: 14px;
+    }
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      color: white;
+    }
+    input, select {
+      width: 100%;
+      padding: 13px;
+      box-sizing: border-box;
+      background: #071426;
+      color: white;
+      border: 1px solid #34506d;
+      border-radius: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #d6ad50;
+      color: #071426;
+      font-weight: bold;
+    }
+    .stock-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #34506d;
+      color: white;
+    }
+    .status { color: #d6ad50; }
+    .low { color: #ff9c72; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>STOCK CONTROL</h1>
+  <p>JALLOH EMPIRE DIGITAL</p>
+</header>
+
+<main>
+  <h2>Registar produto</h2>
+
+  <form class="stock-box" id="productForm">
+    <label for="productName">Nome do produto</label>
+    <input id="productName" required maxlength="100">
+
+    <label for="productCode">Código do produto</label>
+    <input id="productCode" maxlength="50">
+
+    <label for="productQuantity">Quantidade inicial</label>
+    <input id="productQuantity" type="number" min="0" step="1" required>
+
+    <label for="minimumStock">Stock mínimo</label>
+    <input id="minimumStock" type="number" min="0" step="1" value="5" required>
+
+    <button type="submit">GUARDAR PRODUTO</button>
+    <p id="productStatus" class="status" role="status"></p>
+  </form>
+
+  <h2>Movimentos de stock</h2>
+
+  <form class="stock-box" id="movementForm">
+    <label for="movementProduct">Produto</label>
+    <select id="movementProduct" required>
+      <option value="">Selecionar produto</option>
+    </select>
+
+    <label for="movementType">Tipo de movimento</label>
+    <select id="movementType" required>
+      <option value="entrada">Entrada de stock</option>
+      <option value="saida">Saída de stock</option>
+    </select>
+
+    <label for="movementQuantity">Quantidade</label>
+    <input id="movementQuantity" type="number" min="1" step="1" required>
+
+    <button type="submit">REGISTAR MOVIMENTO</button>
+    <p id="movementStatus" class="status" role="status"></p>
+  </form>
+
+  <section class="stock-box">
+    <h2>Inventário atual</h2>
+    <p id="productCount">Produtos: 0</p>
+    <div id="stockList"></div>
+  </section>
+
+  <section class="stock-box">
+    <h2>Histórico de movimentos</h2>
+    <div id="movementList"></div>
+  </section>
+</main>
+
+<footer>
+  <p>JALLOH EMPIRE DIGITAL © 2026</p>
+  <p>STOCK CONTROL — Protótipo em desenvolvimento</p>
+  <p><a href="index.html">Voltar ao painel principal</a></p>
+</footer>
+
+<script>
+"use strict";
+
+const STOCK_KEY = "jalloh_stock_records_v1";
+const MOVEMENT_KEY = "jalloh_stock_movements_v1";
+
+function readStock(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStock(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+const productForm = document.getElementById("productForm");
+const movementForm = document.getElementById("movementForm");
+const stockList = document.getElementById("stockList");
+const productCount = document.getElementById("productCount");
+const movementProduct = document.getElementById("movementProduct");
+const productStatus = document.getElementById("productStatus");
+const movementStatus = document.getElementById("movementStatus");
+const movementList = document.getElementById("movementList");
+
+function renderStock() {
+  const products = readStock(STOCK_KEY);
+
+  stockList.replaceChildren();
+  movementProduct.replaceChildren();
+
+  const firstOption = document.createElement("option");
+  firstOption.value = "";
+  firstOption.textContent = "Selecionar produto";
+  movementProduct.appendChild(firstOption);
+
+  productCount.textContent = "Produtos: " + products.length;
+
+  if (products.length === 0) {
+    stockList.textContent = "Ainda não existem produtos.";
+  }
+
+  products.forEach(product => {
+    const option = document.createElement("option");
+    option.value = product.id;
+    option.textContent = product.name;
+    movementProduct.appendChild(option);
+
+    const item = document.createElement("article");
+    item.className = "stock-item";
+
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Código: " + (product.code || "Não indicado") +
+      " | Quantidade: " + product.quantity;
+
+    const warning = document.createElement("p");
+    if (product.quantity <= product.minimum) {
+      warning.textContent = "ATENÇÃO: Stock baixo!";
+      warning.className = "low";
+    } else {
+      warning.textContent = "Stock normal";
+    }
+
+    item.append(title, details, warning);
+    stockList.appendChild(item);
+  });
+}
+
+function renderMovements() {
+  const movements = readStock(MOVEMENT_KEY);
+  movementList.replaceChildren();
+
+  if (movements.length === 0) {
+    movementList.textContent = "Ainda não existem movimentos.";
+    return;
+  }
+
+  movements.slice().reverse().forEach(movement => {
+    const item = document.createElement("article");
+    item.className = "stock-item";
+
+    const title = document.createElement("strong");
+    title.textContent = movement.product;
+
+    const details = document.createElement("p");
+    details.textContent =
+      (movement.type === "entrada" ? "Entrada: +" : "Saída: -") +
+      movement.quantity + " unidades";
+
+    const date = document.createElement("small");
+    date.textContent = new Date(movement.date).toLocaleString("pt-PT");
+
+    item.append(title, details, date);
+    movementList.appendChild(item);
+  });
+}
+
+productForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = document.getElementById("productName").value.trim();
+  const code = document.getElementById("productCode").value.trim();
+  const quantity = Number(document.getElementById("productQuantity").value);
+  const minimum = Number(document.getElementById("minimumStock").value);
+
+  if (
+    !name ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 0 ||
+    !Number.isSafeInteger(minimum) ||
+    minimum < 0
+  ) {
+    productStatus.textContent = "Verifica os dados do produto.";
+    return;
+  }
+
+  const products = readStock(STOCK_KEY);
+
+  if (products.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    productStatus.textContent = "Este produto já está registado.";
+    return;
+  }
+
+  try {
+    products.push({
+      id: Date.now().toString(),
+      name,
+      code,
+      quantity,
+      minimum
+    });
+
+    saveStock(STOCK_KEY, products);
+    productForm.reset();
+    document.getElementById("minimumStock").value = 5;
+    productStatus.textContent = "Produto guardado com sucesso!";
+    renderStock();
+  } catch (error) {
+    productStatus.textContent = "Erro ao guardar produto.";
+    console.error(error);
+  }
+});
+
+movementForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const productId = movementProduct.value;
+  const type = document.getElementById("movementType").value;
+  const quantity = Number(document.getElementById("movementQuantity").value);
+
+  if (!productId || !Number.isSafeInteger(quantity) || quantity < 1) {
+    movementStatus.textContent = "Verifica os dados do movimento.";
+    return;
+  }
+
+  try {
+    const products = readStock(STOCK_KEY);
+    const product = products.find(p => p.id === productId);
+
+    if (!product) {
+      movementStatus.textContent = "Produto não encontrado.";
+      return;
+    }
+
+    if (type === "saida" && quantity > product.quantity) {
+      movementStatus.textContent = "Stock insuficiente.";
+      return;
+    }
+
+    product.quantity += type === "entrada" ? quantity : -quantity;
+
+    const movements = readStock(MOVEMENT_KEY);
+    movements.push({
+      id: Date.now().toString(),
+      product: product.name,
+      type,
+      quantity,
+      date: new Date().toISOString()
+    });
+
+    saveStock(STOCK_KEY, products);
+    saveStock(MOVEMENT_KEY, movements);
+
+    movementForm.reset();
+    movementStatus.textContent = "Movimento registado com sucesso!";
+
+    renderStock();
+    renderMovements();
+  } catch (error) {
+    movementStatus.textContent = "Erro ao guardar movimento.";
+    console.error(error);
+  }
+});
+
+renderStock();
+renderMovements();
+</script>
+
+</body>
+</html>
