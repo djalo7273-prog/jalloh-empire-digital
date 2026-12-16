@@ -18,6 +18,7 @@
 
     <section class="module">
       <h2>Registar estudante</h2>
+
       <form id="studentForm">
         <label for="studentName">Nome completo</label>
         <input id="studentName" type="text" required>
@@ -25,11 +26,14 @@
         <label for="studentPhone">Contacto</label>
         <input id="studentPhone" type="tel">
 
-        <label for="studentCourse">Curso</label>
-        <input id="studentCourse" type="text" required>
+        <label for="studentCourse">Selecionar curso</label>
+        <select id="studentCourse" required>
+          <option value="">A carregar cursos...</option>
+        </select>
 
         <button type="submit">Registar estudante</button>
       </form>
+
       <p id="studentStatus" role="status"></p>
     </section>
 
@@ -44,6 +48,7 @@
     "use strict";
 
     const ACADEMY_KEY = "jalloh_academy_students_v1";
+    const COURSES_KEY = "jalloh_academy_courses_v1";
 
     const studentForm = document.getElementById("studentForm");
     const studentName = document.getElementById("studentName");
@@ -55,7 +60,9 @@
 
     function getStudents() {
       try {
-        const data = JSON.parse(localStorage.getItem(ACADEMY_KEY) || "[]");
+        const data = JSON.parse(
+          localStorage.getItem(ACADEMY_KEY) || "[]"
+        );
         return Array.isArray(data) ? data : [];
       } catch (error) {
         console.error("Erro ao carregar estudantes:", error);
@@ -63,14 +70,51 @@
       }
     }
 
+    function getCourses() {
+      try {
+        const data = JSON.parse(
+          localStorage.getItem(COURSES_KEY) || "[]"
+        );
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error("Erro ao carregar cursos:", error);
+        return [];
+      }
+    }
+
+    function loadCourses() {
+      const courses = getCourses();
+
+      studentCourse.replaceChildren();
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = courses.length
+        ? "Escolhe um curso"
+        : "Nenhum curso registado";
+
+      studentCourse.appendChild(placeholder);
+
+      courses.forEach((course) => {
+        const option = document.createElement("option");
+        option.value = String(course.id);
+        option.textContent = course.name;
+        studentCourse.appendChild(option);
+      });
+
+      studentCourse.disabled = courses.length === 0;
+    }
+
     function showStudents() {
       const students = getStudents();
+
       studentList.replaceChildren();
       studentCount.textContent = String(students.length);
 
       if (students.length === 0) {
         const message = document.createElement("p");
-        message.textContent = "Ainda não existem estudantes registados.";
+        message.textContent =
+          "Ainda não existem estudantes registados.";
         studentList.appendChild(message);
         return;
       }
@@ -86,7 +130,8 @@
         course.textContent = "Curso: " + student.course;
 
         const phone = document.createElement("p");
-        phone.textContent = "Contacto: " + (student.phone || "Não indicado");
+        phone.textContent =
+          "Contacto: " + (student.phone || "Não indicado");
 
         const date = document.createElement("small");
         date.textContent = "Registado em: " + student.date;
@@ -101,10 +146,16 @@
 
       const name = studentName.value.trim();
       const phone = studentPhone.value.trim();
-      const course = studentCourse.value.trim();
+      const courseId = studentCourse.value;
 
-      if (!name || !course) {
-        studentStatus.textContent = "Preenche o nome e o curso.";
+      const courses = getCourses();
+      const selectedCourse = courses.find(
+        (course) => String(course.id) === courseId
+      );
+
+      if (!name || !selectedCourse) {
+        studentStatus.textContent =
+          "Preenche o nome e seleciona um curso válido.";
         return;
       }
 
@@ -114,21 +165,32 @@
         id: Date.now(),
         name,
         phone,
-        course,
+        course: selectedCourse.name,
+        courseId: selectedCourse.id,
         date: new Date().toLocaleString("pt-PT")
       });
 
       try {
-        localStorage.setItem(ACADEMY_KEY, JSON.stringify(students));
+        localStorage.setItem(
+          ACADEMY_KEY,
+          JSON.stringify(students)
+        );
+
         studentForm.reset();
-        studentStatus.textContent = "Estudante registado com sucesso!";
+        studentStatus.textContent =
+          "Estudante registado com sucesso!";
+
+        loadCourses();
         showStudents();
+
       } catch (error) {
         console.error("Erro ao guardar estudante:", error);
-        studentStatus.textContent = "Não foi possível guardar o estudante.";
+        studentStatus.textContent =
+          "Não foi possível guardar o estudante.";
       }
     });
 
+    loadCourses();
     showStudents();
   </script>
 
