@@ -7,12 +7,19 @@ const moduleLinks = {
   "BUSINESS CONTROL": "business-control.html",
   "STOCK CONTROL": "stock-control.html",
   "FINANCIAL CONTROL": "financial-control.html",
-"ACADEMY CONTROL": "academy-control.html",
-"COURSES CONTROL": "courses-control.html"
+  "ACADEMY CONTROL": "academy-control.html",
+  "COURSES CONTROL": "courses-control.html"
 };
 
 modules.forEach((module) => {
-  const title = module.querySelector("h3")?.textContent.trim();
+  const heading = module.querySelector("h3");
+
+  if (!heading) return;
+
+  const title = heading.textContent
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
 
   module.setAttribute("tabindex", "0");
   module.setAttribute("role", "button");
@@ -22,7 +29,7 @@ modules.forEach((module) => {
     const destination = moduleLinks[title];
 
     if (destination) {
-      window.location.href = destination;
+      window.location.assign(destination);
       return;
     }
 
