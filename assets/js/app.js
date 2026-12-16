@@ -9,10 +9,16 @@ modules.forEach((module) => {
   module.style.cursor = "pointer";
 
   function openModule() {
-    if (title === "BUSINESS CONTROL") {
-      window.location.href = "business-control.html";
-      return;
-    }
+  if (title === "BUSINESS CONTROL") {
+  window.location.href = "business-control.html";
+  return;
+}
+
+if (title === "STOCK CONTROL") {
+  window.location.href = "stock-control.html";
+  return;
+}
+    
 
     alert(
       `${title}\n\n` +
