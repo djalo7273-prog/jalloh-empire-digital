@@ -381,6 +381,95 @@ salesForm.addEventListener("submit", event => {
     console.error(error);
   }
 });
+salesForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const productId = productInput.value;
+  const quantity = Number(quantityInput.value);
+  const price = Number(priceInput.value);
+  const total = quantity * price;
+
+  if (
+    !productId ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    !Number.isSafeInteger(price) ||
+    price < 0 ||
+    !Number.isSafeInteger(total)
+  ) {
+    salesStatus.textContent = "Verifica os dados da venda.";
+    return;
+  }
+
+  const stockRaw = localStorage.getItem(STOCK_KEY);
+  const movementsRaw = localStorage.getItem("jalloh_stock_movements_v1");
+  const salesRaw = localStorage.getItem(SALES_KEY);
+
+  try {
+    const stock = JSON.parse(stockRaw || "[]");
+    const movements = JSON.parse(movementsRaw || "[]");
+    const sales = JSON.parse(salesRaw || "[]");
+
+    const stockProduct = stock.find(p => p.id === productId);
+
+    if (!stockProduct) {
+      salesStatus.textContent = "Produto não encontrado no inventário.";
+      return;
+    }
+
+    if (quantity > stockProduct.quantity) {
+      salesStatus.textContent =
+        `Stock insuficiente. Disponível: ${stockProduct.quantity} unidades.`;
+      return;
+    }
+
+    stockProduct.quantity -= quantity;
+
+    movements.push({
+      id: Date.now().toString(),
+      product: stockProduct.name,
+      type: "saida",
+      quantity,
+      date: new Date().toISOString()
+    });
+
+    sales.push({
+      id: Date.now().toString(),
+      product: stockProduct.name,
+      quantity,
+      price,
+      total,
+      date: new Date().toISOString()
+    });
+
+    localStorage.setItem(STOCK_KEY, JSON.stringify(stock));
+    localStorage.setItem(
+      "jalloh_stock_movements_v1",
+      JSON.stringify(movements)
+    );
+    localStorage.setItem(SALES_KEY, JSON.stringify(sales));
+
+    salesForm.reset();
+    updatePreview();
+    showSales();
+    loadStockProducts();
+
+    salesStatus.textContent =
+      "Venda registada e stock atualizado com sucesso!";
+
+  } catch (error) {
+    localStorage.setItem(STOCK_KEY, stockRaw || "[]");
+    localStorage.setItem(
+      "jalloh_stock_movements_v1",
+      movementsRaw || "[]"
+    );
+    localStorage.setItem(SALES_KEY, salesRaw || "[]");
+
+    salesStatus.textContent = "Não foi possível registar a venda.";
+    console.error(error);
+  }
+});
+
 
 // INICIALIZAÇÃO
 
