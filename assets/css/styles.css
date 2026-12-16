@@ -1,39 +1,76 @@
 
-const modules = document.querySelectorAll(".module");
+* {
+  box-sizing: border-box;
+}
 
-modules.forEach((module) => {
-  const title = module.querySelector("h3")?.textContent.trim();
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background: #06101f;
+  color: #ffffff;
+}
 
-  module.setAttribute("tabindex", "0");
-  module.setAttribute("role", "button");
-  module.style.cursor = "pointer";
+header {
+  text-align: center;
+  padding: 35px 15px;
+  background: #0b1b30;
+  border-bottom: 2px solid #d6ad50;
+}
 
-  function openModule() {
-    if (title === "BUSINESS CONTROL") {
-      window.location.href = "business-control.html";
-      return;
-    }
+header h1 {
+  color: #d6ad50;
+  margin-bottom: 10px;
+}
 
-    if (title === "STOCK CONTROL") {
-      window.location.href = "stock-control.html";
-      return;
-    }
+header p {
+  color: #c6d2e0;
+}
 
-    alert(
-      `${title}\n\n` +
-      "Módulo em desenvolvimento.\n\n" +
-      "JALLOH EMPIRE DIGITAL"
-    );
-  }
+main {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
 
-  module.addEventListener("click", openModule);
+main h2 {
+  color: #d6ad50;
+  margin-bottom: 25px;
+}
 
-  module.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      openModule();
-    }
-  });
-});
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
 
-console.log("JALLOH EMPIRE DIGITAL: navegação ativa.");
+.module {
+  padding: 24px;
+  background: #10243c;
+  border: 1px solid #294765;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.module:hover {
+  border-color: #d6ad50;
+  transform: translateY(-3px);
+}
+
+.module h3 {
+  color: #d6ad50;
+}
+
+.module p {
+  color: #d0d9e5;
+  line-height: 1.6;
+}
+
+footer {
+  margin-top: 40px;
+  padding: 25px;
+  text-align: center;
+  background: #0b1b30;
+  color: #b9c5d4;
+}
