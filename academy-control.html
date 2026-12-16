@@ -31,6 +31,12 @@
           <option value="">A carregar cursos...</option>
         </select>
 
+        <label for="enrollmentStatus">Estado da matrícula</label>
+        <select id="enrollmentStatus" required>
+          <option value="Ativa">Ativa</option>
+          <option value="Inativa">Inativa</option>
+        </select>
+
         <button type="submit">Registar estudante</button>
       </form>
 
@@ -54,6 +60,7 @@
     const studentName = document.getElementById("studentName");
     const studentPhone = document.getElementById("studentPhone");
     const studentCourse = document.getElementById("studentCourse");
+    const enrollmentStatus = document.getElementById("enrollmentStatus");
     const studentStatus = document.getElementById("studentStatus");
     const studentList = document.getElementById("studentList");
     const studentCount = document.getElementById("studentCount");
@@ -105,7 +112,7 @@
       studentCourse.disabled = courses.length === 0;
     }
 
-    function ensureStudentCodes() {
+    function ensureStudentData() {
       const students = getStudents();
       let changed = false;
 
@@ -113,6 +120,11 @@
         if (!student.studentCode) {
           student.studentCode =
             "JE-STD-" + String(student.id || Date.now());
+          changed = true;
+        }
+
+        if (!student.enrollmentStatus) {
+          student.enrollmentStatus = "Ativa";
           changed = true;
         }
       });
@@ -124,7 +136,7 @@
             JSON.stringify(students)
           );
         } catch (error) {
-          console.error("Erro ao atualizar códigos:", error);
+          console.error("Erro ao atualizar estudantes:", error);
         }
       }
 
@@ -132,7 +144,7 @@
     }
 
     function showStudents() {
-      const students = ensureStudentCodes();
+      const students = ensureStudentData();
 
       studentList.replaceChildren();
       studentCount.textContent = String(students.length);
@@ -162,10 +174,14 @@
         phone.textContent =
           "Contacto: " + (student.phone || "Não indicado");
 
+        const status = document.createElement("p");
+        status.textContent =
+          "Estado da matrícula: " + student.enrollmentStatus;
+
         const date = document.createElement("small");
         date.textContent = "Registado em: " + student.date;
 
-        card.append(code, name, course, phone, date);
+        card.append(code, name, course, phone, status, date);
         studentList.appendChild(card);
       });
     }
@@ -176,15 +192,17 @@
       const name = studentName.value.trim();
       const phone = studentPhone.value.trim();
       const courseId = studentCourse.value;
+      const status = enrollmentStatus.value;
 
       const courses = getCourses();
       const selectedCourse = courses.find(
         (course) => String(course.id) === courseId
       );
 
-      if (!name || !selectedCourse) {
+      if (!name || !selectedCourse ||
+          !["Ativa", "Inativa"].includes(status)) {
         studentStatus.textContent =
-          "Preenche o nome e seleciona um curso válido.";
+          "Verifica o nome, o curso e o estado da matrícula.";
         return;
       }
 
@@ -198,6 +216,7 @@
         phone,
         course: selectedCourse.name,
         courseId: selectedCourse.id,
+        enrollmentStatus: status,
         date: new Date().toLocaleString("pt-PT")
       });
 
