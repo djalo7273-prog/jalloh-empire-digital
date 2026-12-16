@@ -3,372 +3,285 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#06101f">
-  <title>BUSINESS CONTROL | JALLOH EMPIRE</title>
-  <link rel="stylesheet" href="assets/css/styles.css">
-  <style>
-    .business-form {
-      max-width: 650px;
-      margin: 25px auto;
-      padding: 20px;
-      background: #101e32;
-      border-radius: 14px;
-    }
-
-    .business-form label {
-      display: block;
-      margin: 14px 0 6px;
-      color: #ffffff;
-    }
-
-    .business-form input,
-    .business-form select {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #34506d;
-      border-radius: 8px;
-      background: #071426;
-      color: white;
-      box-sizing: border-box;
-    }
-
-    .business-form button {
-      width: 100%;
-      margin-top: 20px;
-      padding: 14px;
-      border: 0;
-      border-radius: 8px;
-      background: #d6ad50;
-      color: #071426;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .records {
-      max-width: 650px;
-      margin: 25px auto;
-      padding: 20px;
-      background: #101e32;
-      border-radius: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .record {
-      padding: 14px 0;
-      border-bottom: 1px solid #34506d;
-      color: white;
-    }
-
-    .delete-button {
-      margin-top: 10px;
-      padding: 8px 12px;
-      background: #8b3030;
-      color: white;
-      border: 0;
-      border-radius: 6px;
-    }
-
-    #status {
-      color: #d6ad50;
-      margin-top: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06101f">
+<title>BUSINESS CONTROL | JALLOH EMPIRE</title>
+<link rel="stylesheet" href="assets/css/styles.css">
+<style>
+.form-box,.records{max-width:650px;margin:24px auto;padding:20px;background:#101e32;border-radius:14px}
+label{display:block;margin:14px 0 6px;color:white}
+input,select{width:100%;padding:13px;background:#071426;color:white;border:1px solid #34506d;border-radius:8px;box-sizing:border-box}
+button{padding:13px;margin-top:14px;width:100%;border:0;border-radius:8px;background:#d6ad50;color:#071426;font-weight:bold}
+.record{padding:12px 0;border-bottom:1px solid #34506d;color:white;overflow-wrap:anywhere}
+.delete{background:#8b3030;color:white}
+.status{color:#d6ad50}
+</style>
 </head>
 <body>
 
-  <header>
-    <h1>BUSINESS CONTROL</h1>
-    <p>JALLOH EMPIRE DIGITAL</p>
-  </header>
+<header>
+<h1>BUSINESS CONTROL</h1>
+<p>JALLOH EMPIRE DIGITAL</p>
+</header>
 
-  <main>
-    <h2>Registo de empresas e clientes</h2>
+<main>
+<h2>Empresas e clientes</h2>
 
-    <form class="business-form" id="businessForm">
-      <label for="type">Tipo de registo</label>
-      <select id="type" required>
-        <option value="Empresa">Empresa</option>
-        <option value="Cliente">Cliente</option>
-      </select>
+<form class="form-box" id="businessForm">
+<label for="type">Tipo</label>
+<select id="type">
+<option>Empresa</option>
+<option>Cliente</option>
+</select>
 
-      <label for="name">Nome da empresa ou cliente</label>
-      <input id="name" type="text" required maxlength="100"
-        placeholder="Introduz o nome">
+<label for="name">Nome</label>
+<input id="name" required maxlength="100">
 
-      <label for="responsible">Nome do responsável</label>
-      <input id="responsible" type="text" maxlength="100"
-        placeholder="Nome do responsável">
+<label for="responsible">Responsável</label>
+<input id="responsible" maxlength="100">
 
-      <label for="phone">Telefone</label>
-      <input id="phone" type="tel" maxlength="30"
-        placeholder="Número de telefone">
+<label for="phone">Telefone</label>
+<input id="phone" type="tel" maxlength="30">
 
-      <label for="email">E-mail</label>
-      <input id="email" type="email" maxlength="120"
-        placeholder="exemplo@email.com">
+<label for="email">E-mail</label>
+<input id="email" type="email" maxlength="120">
 
-      <label for="location">Localização</label>
-      <input id="location" type="text" maxlength="120"
-        placeholder="Cidade ou região">
+<label for="location">Localização</label>
+<input id="location" maxlength="120">
 
-      <button type="submit">GUARDAR REGISTO</button>
-      <p id="status" role="status"></p>
-    </form>
+<button type="submit">GUARDAR REGISTO</button>
+<p id="businessStatus" class="status" role="status"></p>
+</form>
 
-<section class="business-form" id="salesSection">
-  <h2>REGISTO DE VENDAS</h2>
-
-  <form id="salesForm">
-    <label for="product">Produto ou serviço</label>
-    <input id="product" type="text" required maxlength="100"
-      placeholder="Nome do produto">
-
-    <label for="quantity">Quantidade</label>
-    <input id="quantity" type="number" min="1" step="1"
-      required placeholder="Ex.: 2">
-
-    <label for="price">Preço unitário (FCFA)</label>
-    <input id="price" type="number" min="0" step="1"
-      required placeholder="Ex.: 5000">
-
-    <p>Total da venda: <strong id="salePreview">0 FCFA</strong></p>
-
-    <button type="submit">REGISTAR VENDA</button>
-    <p id="salesStatus" role="status"></p>
-  </form>
-
-  <h3>Histórico de vendas</h3>
-  <p id="salesCount">Vendas registadas: 0</p>
-  <p id="salesTotal">Total acumulado: 0 FCFA</p>
-  <div id="salesList"></div>
+<section class="records">
+<h2>Registos de empresas e clientes</h2>
+<p id="recordCount">Total: 0</p>
+<div id="recordList"></div>
 </section>
 
-    <section class="records">
-      <h2>Registos guardados</h2>
-      <p id="recordCount">Total: 0</p>
-      <div id="recordList"></div>
-    </section>
-  </main>
+<h2>Registo de vendas</h2>
 
-  <footer>
-    <p>JALLOH EMPIRE DIGITAL © 2026</p>
-    <p>BUSINESS CONTROL — Protótipo em desenvolvimento</p>
-    <p><a href="index.html">Voltar ao painel principal</a></p>
-  </footer>
+<form class="form-box" id="salesForm">
+<label for="product">Produto ou serviço</label>
+<input id="product" required maxlength="100">
 
-    const SALES_KEY = "jalloh_sales_records_v1";
+<label for="quantity">Quantidade</label>
+<input id="quantity" type="number" min="1" step="1" required>
 
-    const salesForm = document.getElementById("salesForm");
-    const productInput = document.getElementById("product");
-    const quantityInput = document.getElementById("quantity");
-    const priceInput = document.getElementById("price");
-    const salePreview = document.getElementById("salePreview");
-    const salesList = document.getElementById("salesList");
-    const salesCount = document.getElementById("salesCount");
-    const salesTotal = document.getElementById("salesTotal");
-    const salesStatus = document.getElementById("salesStatus");
+<label for="price">Preço unitário (FCFA)</label>
+<input id="price" type="number" min="0" step="1" required>
 
-    function loadSales() {
-      try {
-        const data = JSON.parse(localStorage.getItem(SALES_KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch {
-        return [];
-      }
-    }
+<p>Total da venda: <strong id="salePreview">0 FCFA</strong></p>
 
-    function updatePreview() {
-      const quantity = Number(quantityInput.value);
-      const price = Number(priceInput.value);
-      const total = quantity * price;
+<button type="submit">REGISTAR VENDA</button>
+<p id="salesStatus" class="status" role="status"></p>
+</form>
 
-      salePreview.textContent =
-        Number.isFinite(total) ? total.toLocaleString("pt-PT") + " FCFA" : "0 FCFA";
-    }
+<section class="records">
+<h2>Histórico de vendas</h2>
+<p id="salesCount">Vendas registadas: 0</p>
+<p id="salesTotal">Total acumulado: 0 FCFA</p>
+<div id="salesList"></div>
+</section>
+</main>
 
-    quantityInput.addEventListener("input", updatePreview);
-    priceInput.addEventListener("input", updatePreview);
+<footer>
+<p>JALLOH EMPIRE DIGITAL © 2026</p>
+<p>BUSINESS CONTROL — Protótipo em desenvolvimento</p>
+<p><a href="index.html">Voltar ao painel principal</a></p>
+</footer>
 
-    function showSales() {
-      const sales = loadSales();
-      const total = sales.reduce((sum, sale) => sum + sale.total, 0);
+<script>
+const BUSINESS_KEY = "jalloh_business_records_v1";
+const SALES_KEY = "jalloh_sales_records_v1";
 
-      salesList.replaceChildren();
-      salesCount.textContent = "Vendas registadas: " + sales.length;
-      salesTotal.textContent =
-        "Total acumulado: " + total.toLocaleString("pt-PT") + " FCFA";
+function readData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
 
-      if (sales.length === 0) {
-        salesList.textContent = "Ainda não existem vendas.";
-        return;
-      }
+function writeData(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
 
-      sales.forEach((sale) => {
-        const item = document.createElement("article");
-        item.className = "record";
+// EMPRESAS E CLIENTES
 
-        const heading = document.createElement("h3");
-        heading.textContent = sale.product;
+const businessForm = document.getElementById("businessForm");
+const recordList = document.getElementById("recordList");
+const recordCount = document.getElementById("recordCount");
+const businessStatus = document.getElementById("businessStatus");
 
-        const details = document.createElement("p");
-        details.textContent =
-          sale.quantity + " × " +
-          sale.price.toLocaleString("pt-PT") +
-          " FCFA = " +
-          sale.total.toLocaleString("pt-PT") + " FCFA";
+function showBusinesses() {
+  const records = readData(BUSINESS_KEY);
+  recordList.replaceChildren();
+  recordCount.textContent = "Total: " + records.length;
 
-        item.append(heading, details);
-        salesList.appendChild(item);
-      });
-    }
+  if (!records.length) {
+    recordList.textContent = "Ainda não existem registos.";
+    return;
+  }
 
-    salesForm.addEventListener("submit", (event) => {
-      event.preventDefault();
+  records.forEach(record => {
+    const item = document.createElement("article");
+    item.className = "record";
 
-      const product = productInput.value.trim();
-      const quantity = Number(quantityInput.value);
-      const price = Number(priceInput.value);
-      const total = quantity * price;
+    const title = document.createElement("h3");
+    title.textContent = record.name + " — " + record.type;
+    item.appendChild(title);
 
-      if (!product || !Number.isSafeInteger(quantity) ||
-          quantity < 1 || !Number.isSafeInteger(price) ||
-          price < 0 || !Number.isSafeInteger(total)) {
-        salesStatus.textContent = "Verifica os dados da venda.";
-        return;
-      }
-
-      try {
-        const sales = loadSales();
-
-        sales.push({
-          id: Date.now().toString(),
-          product,
-          quantity,
-          price,
-          total,
-          date: new Date().toISOString()
-        });
-
-        localStorage.setItem(SALES_KEY, JSON.stringify(sales));
-
-        salesForm.reset();
-        updatePreview();
-        salesStatus.textContent = "Venda registada com sucesso!";
-        showSales();
-      } catch {
-        salesStatus.textContent = "Não foi possível guardar a venda.";
-      }
+    [
+      "Responsável: " + (record.responsible || "Não indicado"),
+      "Telefone: " + (record.phone || "Não indicado"),
+      "E-mail: " + (record.email || "Não indicado"),
+      "Localização: " + (record.location || "Não indicada")
+    ].forEach(value => {
+      const p = document.createElement("p");
+      p.textContent = value;
+      item.appendChild(p);
     });
 
+    const remove = document.createElement("button");
+    remove.className = "delete";
+    remove.textContent = "Eliminar registo";
+
+    remove.addEventListener("click", () => {
+      if (!confirm("Eliminar este registo?")) return;
+
+      writeData(BUSINESS_KEY,
+        readData(BUSINESS_KEY).filter(r => r.id !== record.id)
+      );
+      showBusinesses();
+    });
+
+    item.appendChild(remove);
+    recordList.appendChild(item);
+  });
+}
+
+businessForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const record = {
+    id: Date.now().toString(),
+    type: document.getElementById("type").value,
+    name: document.getElementById("name").value.trim(),
+    responsible: document.getElementById("responsible").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    location: document.getElementById("location").value.trim()
+  };
+
+  try {
+    const records = readData(BUSINESS_KEY);
+    records.push(record);
+    writeData(BUSINESS_KEY, records);
+    businessForm.reset();
+    businessStatus.textContent = "Registo guardado com sucesso!";
+    showBusinesses();
+  } catch {
+    businessStatus.textContent = "Erro ao guardar registo.";
+  }
+});
+
+// VENDAS
+
+const salesForm = document.getElementById("salesForm");
+const productInput = document.getElementById("product");
+const quantityInput = document.getElementById("quantity");
+const priceInput = document.getElementById("price");
+const salePreview = document.getElementById("salePreview");
+const salesList = document.getElementById("salesList");
+const salesCount = document.getElementById("salesCount");
+const salesTotal = document.getElementById("salesTotal");
+const salesStatus = document.getElementById("salesStatus");
+
+function updatePreview() {
+  const quantity = Number(quantityInput.value);
+  const price = Number(priceInput.value);
+  const total = quantity * price;
+
+  salePreview.textContent =
+    (Number.isFinite(total) ? total : 0).toLocaleString("pt-PT") + " FCFA";
+}
+
+quantityInput.addEventListener("input", updatePreview);
+priceInput.addEventListener("input", updatePreview);
+
+function showSales() {
+  const sales = readData(SALES_KEY);
+  const total = sales.reduce((sum, sale) => sum + sale.total, 0);
+
+  salesList.replaceChildren();
+  salesCount.textContent = "Vendas registadas: " + sales.length;
+  salesTotal.textContent =
+    "Total acumulado: " + total.toLocaleString("pt-PT") + " FCFA";
+
+  if (!sales.length) {
+    salesList.textContent = "Ainda não existem vendas.";
+    return;
+  }
+
+  sales.forEach(sale => {
+    const item = document.createElement("article");
+    item.className = "record";
+
+    const title = document.createElement("h3");
+    title.textContent = sale.product;
+
+    const details = document.createElement("p");
+    details.textContent =
+      sale.quantity + " × " + sale.price.toLocaleString("pt-PT") +
+      " FCFA = " + sale.total.toLocaleString("pt-PT") + " FCFA";
+
+    item.append(title, details);
+    salesList.appendChild(item);
+  });
+}
+
+salesForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const product = productInput.value.trim();
+  const quantity = Number(quantityInput.value);
+  const price = Number(priceInput.value);
+  const total = quantity * price;
+
+  if (!product || !Number.isSafeInteger(quantity) || quantity < 1 ||
+      !Number.isSafeInteger(price) || price < 0 ||
+      !Number.isSafeInteger(total)) {
+    salesStatus.textContent = "Verifica os dados da venda.";
+    return;
+  }
+
+  try {
+    const sales = readData(SALES_KEY);
+    sales.push({
+      id: Date.now().toString(),
+      product,
+      quantity,
+      price,
+      total,
+      date: new Date().toISOString()
+    });
+
+    writeData(SALES_KEY, sales);
+    salesForm.reset();
+    updatePreview();
+    salesStatus.textContent = "Venda registada com sucesso!";
     showSales();
+  } catch {
+    salesStatus.textContent = "Erro ao guardar venda.";
+  }
+});
 
-  <script>
-    const STORAGE_KEY = "jalloh_business_records_v1";
-    const form = document.getElementById("businessForm");
-    const list = document.getElementById("recordList");
-    const count = document.getElementById("recordCount");
-    const status = document.getElementById("status");
-
-    function loadRecords() {
-      try {
-        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveRecords(records) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    }
-
-    function showRecords() {
-      const records = loadRecords();
-      list.replaceChildren();
-      count.textContent = "Total: " + records.length;
-
-      if (records.length === 0) {
-        list.textContent = "Ainda não existem registos.";
-        return;
-      }
-
-      records.forEach((record) => {
-        const article = document.createElement("article");
-        article.className = "record";
-
-        const heading = document.createElement("h3");
-        heading.textContent = record.name + " — " + record.type;
-
-        const details = [
-          "Responsável: " + (record.responsible || "Não indicado"),
-          "Telefone: " + (record.phone || "Não indicado"),
-          "E-mail: " + (record.email || "Não indicado"),
-          "Localização: " + (record.location || "Não indicada")
-        ];
-
-        article.appendChild(heading);
-
-        details.forEach((detail) => {
-          const paragraph = document.createElement("p");
-          paragraph.textContent = detail;
-          article.appendChild(paragraph);
-        });
-
-        const button = document.createElement("button");
-        button.className = "delete-button";
-        button.textContent = "Eliminar registo";
-
-        button.addEventListener("click", () => {
-          if (!confirm("Queres eliminar este registo?")) return;
-
-          const updated = loadRecords().filter(
-            item => item.id !== record.id
-          );
-
-          saveRecords(updated);
-          showRecords();
-          status.textContent = "Registo eliminado.";
-        });
-
-        article.appendChild(button);
-        list.appendChild(article);
-      });
-    }
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-
-      const record = {
-        id: Date.now().toString(),
-        type: document.getElementById("type").value,
-        name: document.getElementById("name").value.trim(),
-        responsible: document.getElementById("responsible").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        location: document.getElementById("location").value.trim()
-      };
-
-      if (!record.name) {
-        status.textContent = "Introduz o nome da empresa ou cliente.";
-        return;
-      }
-
-      try {
-        const records = loadRecords();
-        records.push(record);
-        saveRecords(records);
-        form.reset();
-        status.textContent = "Registo guardado com sucesso!";
-        showRecords();
-      } catch {
-        status.textContent = "Não foi possível guardar. Verifica o espaço disponível.";
-      }
-    });
-
-    showRecords();
-  </script>
+showBusinesses();
+showSales();
+</script>
 
 </body>
 </html>
