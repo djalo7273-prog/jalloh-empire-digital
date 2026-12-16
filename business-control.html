@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -7,6 +8,73 @@
   <meta name="theme-color" content="#06101f">
   <title>BUSINESS CONTROL | JALLOH EMPIRE</title>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .business-form {
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 20px;
+      background: #101e32;
+      border-radius: 14px;
+    }
+
+    .business-form label {
+      display: block;
+      margin: 14px 0 6px;
+      color: #ffffff;
+    }
+
+    .business-form input,
+    .business-form select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #34506d;
+      border-radius: 8px;
+      background: #071426;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    .business-form button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #d6ad50;
+      color: #071426;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .records {
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 20px;
+      background: #101e32;
+      border-radius: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .record {
+      padding: 14px 0;
+      border-bottom: 1px solid #34506d;
+      color: white;
+    }
+
+    .delete-button {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #8b3030;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+    }
+
+    #status {
+      color: #d6ad50;
+      margin-top: 12px;
+    }
+  </style>
 </head>
 <body>
 
@@ -16,45 +84,157 @@
   </header>
 
   <main>
-    <h2>Painel de gestão empresarial</h2>
+    <h2>Registo de empresas e clientes</h2>
 
-    <div class="grid">
-      <section class="module">
-        <h3>EMPRESAS E CLIENTES</h3>
-        <p>Gestão de empresas, contactos e clientes.</p>
-      </section>
+    <form class="business-form" id="businessForm">
+      <label for="type">Tipo de registo</label>
+      <select id="type" required>
+        <option value="Empresa">Empresa</option>
+        <option value="Cliente">Cliente</option>
+      </select>
 
-      <section class="module">
-        <h3>VENDAS</h3>
-        <p>Registo e acompanhamento de vendas.</p>
-      </section>
+      <label for="name">Nome da empresa ou cliente</label>
+      <input id="name" type="text" required maxlength="100"
+        placeholder="Introduz o nome">
 
-      <section class="module">
-        <h3>STOCK</h3>
-        <p>Controlo de produtos e quantidades.</p>
-      </section>
+      <label for="responsible">Nome do responsável</label>
+      <input id="responsible" type="text" maxlength="100"
+        placeholder="Nome do responsável">
 
-      <section class="module">
-        <h3>DESPESAS</h3>
-        <p>Registo e acompanhamento de despesas.</p>
-      </section>
+      <label for="phone">Telefone</label>
+      <input id="phone" type="tel" maxlength="30"
+        placeholder="Número de telefone">
 
-      <section class="module">
-        <h3>RELATÓRIOS</h3>
-        <p>Análise de resultados e tendências comerciais.</p>
-      </section>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" maxlength="120"
+        placeholder="exemplo@email.com">
 
-      <section class="module">
-        <h3>OPERAÇÕES</h3>
-        <p>Acompanhamento das atividades empresariais.</p>
-      </section>
-    </div>
+      <label for="location">Localização</label>
+      <input id="location" type="text" maxlength="120"
+        placeholder="Cidade ou região">
+
+      <button type="submit">GUARDAR REGISTO</button>
+      <p id="status" role="status"></p>
+    </form>
+
+    <section class="records">
+      <h2>Registos guardados</h2>
+      <p id="recordCount">Total: 0</p>
+      <div id="recordList"></div>
+    </section>
   </main>
 
   <footer>
-    <p>BUSINESS CONTROL — Módulo em desenvolvimento</p>
+    <p>JALLOH EMPIRE DIGITAL © 2026</p>
+    <p>BUSINESS CONTROL — Protótipo em desenvolvimento</p>
     <p><a href="index.html">Voltar ao painel principal</a></p>
   </footer>
+
+  <script>
+    const STORAGE_KEY = "jalloh_business_records_v1";
+    const form = document.getElementById("businessForm");
+    const list = document.getElementById("recordList");
+    const count = document.getElementById("recordCount");
+    const status = document.getElementById("status");
+
+    function loadRecords() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function showRecords() {
+      const records = loadRecords();
+      list.replaceChildren();
+      count.textContent = "Total: " + records.length;
+
+      if (records.length === 0) {
+        list.textContent = "Ainda não existem registos.";
+        return;
+      }
+
+      records.forEach((record) => {
+        const article = document.createElement("article");
+        article.className = "record";
+
+        const heading = document.createElement("h3");
+        heading.textContent = record.name + " — " + record.type;
+
+        const details = [
+          "Responsável: " + (record.responsible || "Não indicado"),
+          "Telefone: " + (record.phone || "Não indicado"),
+          "E-mail: " + (record.email || "Não indicado"),
+          "Localização: " + (record.location || "Não indicada")
+        ];
+
+        article.appendChild(heading);
+
+        details.forEach((detail) => {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = detail;
+          article.appendChild(paragraph);
+        });
+
+        const button = document.createElement("button");
+        button.className = "delete-button";
+        button.textContent = "Eliminar registo";
+
+        button.addEventListener("click", () => {
+          if (!confirm("Queres eliminar este registo?")) return;
+
+          const updated = loadRecords().filter(
+            item => item.id !== record.id
+          );
+
+          saveRecords(updated);
+          showRecords();
+          status.textContent = "Registo eliminado.";
+        });
+
+        article.appendChild(button);
+        list.appendChild(article);
+      });
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const record = {
+        id: Date.now().toString(),
+        type: document.getElementById("type").value,
+        name: document.getElementById("name").value.trim(),
+        responsible: document.getElementById("responsible").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        location: document.getElementById("location").value.trim()
+      };
+
+      if (!record.name) {
+        status.textContent = "Introduz o nome da empresa ou cliente.";
+        return;
+      }
+
+      try {
+        const records = loadRecords();
+        records.push(record);
+        saveRecords(records);
+        form.reset();
+        status.textContent = "Registo guardado com sucesso!";
+        showRecords();
+      } catch {
+        status.textContent = "Não foi possível guardar. Verifica o espaço disponível.";
+      }
+    });
+
+    showRecords();
+  </script>
 
 </body>
 </html>
