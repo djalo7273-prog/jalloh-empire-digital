@@ -6,14 +6,18 @@ modules.forEach((module) => {
 
   module.setAttribute("tabindex", "0");
   module.setAttribute("role", "button");
-  module.setAttribute("aria-label", `Abrir ${title}`);
   module.style.cursor = "pointer";
 
   function openModule() {
+    if (title === "BUSINESS CONTROL") {
+      window.location.href = "business-control.html";
+      return;
+    }
+
     alert(
       `${title}\n\n` +
       "Módulo em desenvolvimento.\n\n" +
-      "A sua função será integrada nas próximas etapas do JALLOH EMPIRE DIGITAL."
+      "JALLOH EMPIRE DIGITAL"
     );
   }
 
@@ -27,4 +31,4 @@ modules.forEach((module) => {
   });
 });
 
-console.log("JALLOH EMPIRE DIGITAL: módulos preparados.");
+console.log("JALLOH EMPIRE DIGITAL: navegação ativa.");
