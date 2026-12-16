@@ -1,1 +1,1 @@
-# jalloh-empire-digital.
+# jalloh-empire-digital
