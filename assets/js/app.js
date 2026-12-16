@@ -1,5 +1,13 @@
 
+"use strict";
+
 const modules = document.querySelectorAll(".module");
+
+const moduleLinks = {
+  "BUSINESS CONTROL": "business-control.html",
+  "STOCK CONTROL": "stock-control.html",
+  "FINANCIAL CONTROL": "financial-control.html"
+};
 
 modules.forEach((module) => {
   const title = module.querySelector("h3")?.textContent.trim();
@@ -9,19 +17,15 @@ modules.forEach((module) => {
   module.style.cursor = "pointer";
 
   function openModule() {
-  if (title === "BUSINESS CONTROL") {
-  window.location.href = "business-control.html";
-  return;
-}
+    const destination = moduleLinks[title];
 
-if (title === "STOCK CONTROL") {
-  window.location.href = "stock-control.html";
-  return;
-}
-    
+    if (destination) {
+      window.location.href = destination;
+      return;
+    }
 
     alert(
-      `${title}\n\n` +
+      title + "\n\n" +
       "Módulo em desenvolvimento.\n\n" +
       "JALLOH EMPIRE DIGITAL"
     );
