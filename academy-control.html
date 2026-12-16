@@ -143,6 +143,42 @@
       return students;
     }
 
+    function changeEnrollmentStatus(studentId) {
+      const students = getStudents();
+
+      const student = students.find(
+        (item) => String(item.id) === String(studentId)
+      );
+
+      if (!student) {
+        studentStatus.textContent =
+          "Não foi possível encontrar o estudante.";
+        return;
+      }
+
+      student.enrollmentStatus =
+        student.enrollmentStatus === "Ativa"
+          ? "Inativa"
+          : "Ativa";
+
+      try {
+        localStorage.setItem(
+          ACADEMY_KEY,
+          JSON.stringify(students)
+        );
+
+        studentStatus.textContent =
+          "Estado da matrícula atualizado com sucesso!";
+
+        showStudents();
+
+      } catch (error) {
+        console.error("Erro ao atualizar matrícula:", error);
+        studentStatus.textContent =
+          "Não foi possível atualizar a matrícula.";
+      }
+    }
+
     function showStudents() {
       const students = ensureStudentData();
 
@@ -181,7 +217,20 @@
         const date = document.createElement("small");
         date.textContent = "Registado em: " + student.date;
 
-        card.append(code, name, course, phone, status, date);
+        const button = document.createElement("button");
+
+        if (student.enrollmentStatus === "Ativa") {
+          button.textContent = "Desativar matrícula";
+        } else {
+          button.textContent = "Ativar matrícula";
+        }
+
+        button.type = "button";
+        button.addEventListener("click", () => {
+          changeEnrollmentStatus(student.id);
+        });
+
+        card.append(code, name, course, phone, status, date, button);
         studentList.appendChild(card);
       });
     }
@@ -195,6 +244,7 @@
       const status = enrollmentStatus.value;
 
       const courses = getCourses();
+
       const selectedCourse = courses.find(
         (course) => String(course.id) === courseId
       );
