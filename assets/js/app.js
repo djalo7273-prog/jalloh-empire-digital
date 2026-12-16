@@ -6,7 +6,8 @@ const modules = document.querySelectorAll(".module");
 const moduleLinks = {
   "BUSINESS CONTROL": "business-control.html",
   "STOCK CONTROL": "stock-control.html",
-  "FINANCIAL CONTROL": "financial-control.html"
+  "FINANCIAL CONTROL": "financial-control.html",
+  "ACADEMY CONTROL": "academy-control.html"
 };
 
 modules.forEach((module) => {
