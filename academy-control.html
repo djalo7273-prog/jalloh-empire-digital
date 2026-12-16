@@ -105,8 +105,34 @@
       studentCourse.disabled = courses.length === 0;
     }
 
-    function showStudents() {
+    function ensureStudentCodes() {
       const students = getStudents();
+      let changed = false;
+
+      students.forEach((student) => {
+        if (!student.studentCode) {
+          student.studentCode =
+            "JE-STD-" + String(student.id || Date.now());
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        try {
+          localStorage.setItem(
+            ACADEMY_KEY,
+            JSON.stringify(students)
+          );
+        } catch (error) {
+          console.error("Erro ao atualizar códigos:", error);
+        }
+      }
+
+      return students;
+    }
+
+    function showStudents() {
+      const students = ensureStudentCodes();
 
       studentList.replaceChildren();
       studentCount.textContent = String(students.length);
@@ -123,6 +149,9 @@
         const card = document.createElement("article");
         card.className = "module";
 
+        const code = document.createElement("p");
+        code.textContent = "Código: " + student.studentCode;
+
         const name = document.createElement("h3");
         name.textContent = student.name;
 
@@ -136,7 +165,7 @@
         const date = document.createElement("small");
         date.textContent = "Registado em: " + student.date;
 
-        card.append(name, course, phone, date);
+        card.append(code, name, course, phone, date);
         studentList.appendChild(card);
       });
     }
@@ -160,9 +189,11 @@
       }
 
       const students = getStudents();
+      const studentId = Date.now();
 
       students.push({
-        id: Date.now(),
+        id: studentId,
+        studentCode: "JE-STD-" + String(studentId),
         name,
         phone,
         course: selectedCourse.name,
