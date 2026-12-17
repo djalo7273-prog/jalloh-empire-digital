@@ -202,7 +202,61 @@ function getCourses() {
 function getHistory() {
   return readData(HISTORY_KEY);
 }
+function getCertificates() {
+  return readData(CERTIFICATES_KEY);
+}
 
+function saveCertificates(certificates) {
+  localStorage.setItem(
+    CERTIFICATES_KEY,
+    JSON.stringify(certificates)
+  );
+}
+
+function loadCertificateStudents() {
+  const students = getStudents();
+
+  certificateStudent.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Selecionar estudante";
+
+  certificateStudent.appendChild(placeholder);
+
+  students.forEach((student) => {
+    const option = document.createElement("option");
+
+    option.value = String(student.id);
+    option.textContent =
+      student.name + " — " + student.course;
+
+    certificateStudent.appendChild(option);
+  });
+}
+
+function showCertificates() {
+  const certificates = getCertificates();
+
+  certificateList.replaceChildren();
+
+  if (certificates.length === 0) {
+    certificateList.textContent =
+      "Ainda não existem certificados emitidos.";
+    return;
+  }
+
+  certificates.forEach((certificate) => {
+    const item = document.createElement("p");
+
+    item.textContent =
+      certificate.number + " — " +
+      certificate.studentName + " — " +
+      certificate.course;
+
+    certificateList.appendChild(item);
+  });
+}
 function saveHistory(history) {
   localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
 }
