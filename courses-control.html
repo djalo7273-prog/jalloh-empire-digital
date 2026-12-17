@@ -70,6 +70,7 @@ function getCourses() {
     const data = JSON.parse(
       localStorage.getItem(COURSES_KEY) || "[]"
     );
+
     return Array.isArray(data) ? data : [];
   } catch (error) {
     console.error("Erro ao carregar cursos:", error);
@@ -79,6 +80,73 @@ function getCourses() {
 
 function saveCourses(courses) {
   localStorage.setItem(COURSES_KEY, JSON.stringify(courses));
+}
+
+function editCourse(courseId) {
+  const courses = getCourses();
+
+  const index = courses.findIndex(
+    item => item.id === courseId
+  );
+
+  if (index === -1) {
+    courseStatus.textContent = "Curso não encontrado.";
+    return;
+  }
+
+  const course = courses[index];
+
+  const newName = prompt(
+    "Novo nome do curso:",
+    course.name
+  );
+
+  if (newName === null) return;
+
+  const newDuration = prompt(
+    "Nova duração:",
+    course.duration
+  );
+
+  if (newDuration === null) return;
+
+  const newPrice = prompt(
+    "Novo preço em FCFA:",
+    String(course.price)
+  );
+
+  if (newPrice === null) return;
+
+  const name = newName.trim();
+  const duration = newDuration.trim();
+  const price = Number(newPrice);
+
+  if (
+    !name ||
+    !duration ||
+    newPrice.trim() === "" ||
+    !Number.isFinite(price) ||
+    price < 0
+  ) {
+    courseStatus.textContent =
+      "Dados inválidos. O curso não foi alterado.";
+    return;
+  }
+
+  courses[index].name = name;
+  courses[index].duration = duration;
+  courses[index].price = price;
+
+  try {
+    saveCourses(courses);
+    showCourses();
+    courseStatus.textContent =
+      "Curso atualizado com sucesso!";
+  } catch (error) {
+    console.error("Erro ao editar curso:", error);
+    courseStatus.textContent =
+      "Não foi possível atualizar o curso.";
+  }
 }
 
 function showCourses() {
@@ -98,7 +166,9 @@ function showCourses() {
 
   if (courses.length === 0) {
     const message = document.createElement("p");
-    message.textContent = "Ainda não existem cursos registados.";
+    message.textContent =
+      "Ainda não existem cursos registados.";
+
     courseList.appendChild(message);
     return;
   }
@@ -111,7 +181,8 @@ function showCourses() {
     name.textContent = course.name;
 
     const duration = document.createElement("p");
-    duration.textContent = "Duração: " + course.duration;
+    duration.textContent =
+      "Duração: " + course.duration;
 
     const price = document.createElement("p");
     price.textContent =
@@ -123,6 +194,14 @@ function showCourses() {
     status.textContent =
       "Estado: " +
       (course.status === "Inativa" ? "Inativa" : "Ativa");
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Editar curso";
+
+    editButton.addEventListener("click", () => {
+      editCourse(course.id);
+    });
 
     const toggleButton = document.createElement("button");
     toggleButton.type = "button";
@@ -147,7 +226,9 @@ function showCourses() {
 
       saveCourses(updatedCourses);
       showCourses();
-      courseStatus.textContent = "Estado do curso atualizado.";
+
+      courseStatus.textContent =
+        "Estado do curso atualizado.";
     });
 
     const deleteButton = document.createElement("button");
@@ -167,6 +248,7 @@ function showCourses() {
 
       saveCourses(updatedCourses);
       showCourses();
+
       courseStatus.textContent = "Curso eliminado.";
     });
 
@@ -175,6 +257,7 @@ function showCourses() {
       duration,
       price,
       status,
+      editButton,
       toggleButton,
       deleteButton
     );
@@ -197,7 +280,8 @@ courseForm.addEventListener("submit", (event) => {
     !Number.isFinite(price) ||
     price < 0
   ) {
-    courseStatus.textContent = "Verifica os dados do curso.";
+    courseStatus.textContent =
+      "Verifica os dados do curso.";
     return;
   }
 
@@ -215,11 +299,14 @@ courseForm.addEventListener("submit", (event) => {
   try {
     saveCourses(courses);
     courseForm.reset();
+
     courseStatus.textContent =
       "Curso registado com sucesso!";
+
     showCourses();
   } catch (error) {
     console.error("Erro ao guardar curso:", error);
+
     courseStatus.textContent =
       "Não foi possível guardar o curso.";
   }
