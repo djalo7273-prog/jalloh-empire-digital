@@ -306,8 +306,7 @@ function showCertificates() {
   certificates.unshift(certificate);
 
   saveCertificates(certificates);
-  
-function showCertificates() {
+  function showCertificates() {
   const certificates = getCertificates();
 
   certificateList.replaceChildren();
@@ -447,7 +446,8 @@ certificateForm.addEventListener("submit", (event) => {
 
   const studentId = certificateStudent.value;
   const completionDate = certificateDate.value;
-  const verified = document.getElementById("certificateVerified").checked;
+  const verified =
+    document.getElementById("certificateVerified").checked;
 
   const student = getStudents().find(
     item => String(item.id) === String(studentId)
@@ -462,8 +462,9 @@ certificateForm.addEventListener("submit", (event) => {
   const certificates = getCertificates();
 
   const alreadyIssued = certificates.some(
-    item => String(item.studentCode) === String(student.studentCode) &&
-            item.course === student.course
+    item =>
+      String(item.studentCode) === String(student.studentCode) &&
+      item.course === student.course
   );
 
   if (alreadyIssued) {
@@ -497,6 +498,7 @@ certificateForm.addEventListener("submit", (event) => {
 
   certificateForm.reset();
 });
+
 function saveHistory(history) {
   localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
 }
