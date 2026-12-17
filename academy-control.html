@@ -383,7 +383,6 @@ function printCertificate(certificateId) {
         h1 { font-size: 32px; }
         h2 { font-size: 26px; margin-top: 35px; }
         .name { font-size: 28px; font-weight: bold; }
-        .number { margin-top: 30px; }
         .signatures {
           display: flex;
           justify-content: space-around;
@@ -424,7 +423,7 @@ function printCertificate(certificateId) {
   addText("p", "concluiu com aproveitamento o curso:");
   addText("h2", certificate.course);
   addText("p", "Data de conclusão: " + certificate.completionDate);
-  addText("p", "Número: " + certificate.number, "number");
+  addText("p", "Número: " + certificate.number);
 
   const signatures = doc.createElement("div");
   signatures.className = "signatures";
@@ -443,6 +442,55 @@ function printCertificate(certificateId) {
   area.appendChild(button);
 }
 
+certificateForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const studentId = certificateStudent.value;
+  const completionDate = certificateDate.value;
+  const verified = document.getElementById("certificateVerified").checked;
+
+  const student = getStudents().find(
+    item => String(item.id) === String(studentId)
+  );
+
+  if (!student || !completionDate || !verified) {
+    certificateStatus.textContent =
+      "Seleciona o estudante, a data e confirma a conclusão do curso.";
+    return;
+  }
+
+  const certificates = getCertificates();
+
+  const alreadyIssued = certificates.some(
+    item => String(item.studentCode) === String(student.studentCode) &&
+            item.course === student.course
+  );
+
+  if (alreadyIssued) {
+    certificateStatus.textContent =
+      "Este estudante já tem um certificado registado para este curso.";
+    return;
+  }
+
+  const year = new Date().getFullYear();
+
+  const number =
+    "JE-CERT-" + year + "-" +
+    String(certificates.length + 1).padStart(4, "0");
+
+  const certificate = {
+    id: Date.now(),
+    number: number,
+    studentName: student.name,
+    studentCode: student.studentCode,
+    course: student.course,
+    completionDate: completionDate,
+    issueDate: new Date().toISOString()
+  };
+
+  certificates.unshift(certificate);
+  saveCertificates(certificates);
+  showCertificates();
 
   certificateStatus.textContent =
     "Certificado registado com sucesso: " + number;
