@@ -287,6 +287,35 @@ function showStudents() {
   });
 }
 
+function updateAcademicReports() {
+  const students = getStudents();
+  const courses = getCourses();
+  const history = getHistory();
+
+  const activeStudents = students.filter(
+    student => student.enrollmentStatus === "Ativa"
+  ).length;
+
+  const inactiveStudents = students.filter(
+    student => student.enrollmentStatus === "Inativa"
+  ).length;
+
+  document.getElementById("reportTotalStudents").textContent =
+    students.length;
+
+  document.getElementById("reportActiveStudents").textContent =
+    activeStudents;
+
+  document.getElementById("reportInactiveStudents").textContent =
+    inactiveStudents;
+
+  document.getElementById("reportTotalCourses").textContent =
+    courses.length;
+
+  document.getElementById("reportTotalMovements").textContent =
+    history.length;
+}
+
 function showHistory() {
   const history = getHistory();
 
@@ -390,6 +419,7 @@ studentForm.addEventListener("submit", (event) => {
 loadCourses();
 showStudents();
 showHistory();
+  updateAcademicReports();
 </script>
 
 </body>
