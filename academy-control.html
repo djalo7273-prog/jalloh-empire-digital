@@ -299,7 +299,143 @@ function showCertificates() {
   certificates.unshift(certificate);
 
   saveCertificates(certificates);
-  showCertificates();
+  
+function showCertificates() {
+  const certificates = getCertificates();
+
+  certificateList.replaceChildren();
+
+  if (certificates.length === 0) {
+    certificateList.textContent =
+      "Ainda não existem certificados emitidos.";
+    return;
+  }
+
+  certificates.forEach((certificate) => {
+    const item = document.createElement("article");
+    item.className = "module";
+
+    const details = document.createElement("p");
+    details.textContent =
+      certificate.number + " — " +
+      certificate.studentName + " — " +
+      certificate.course;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Abrir e imprimir certificado";
+
+    button.addEventListener("click", () => {
+      printCertificate(certificate.id);
+    });
+
+    item.append(details, button);
+    certificateList.appendChild(item);
+  });
+}
+
+function printCertificate(certificateId) {
+  const certificate = getCertificates().find(
+    item => String(item.id) === String(certificateId)
+  );
+
+  if (!certificate) {
+    alert("Certificado não encontrado.");
+    return;
+  }
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Permite a abertura de janelas para imprimir.");
+    return;
+  }
+
+  const doc = printWindow.document;
+  doc.open();
+
+  doc.write(`
+    <!DOCTYPE html>
+    <html lang="pt">
+    <head>
+      <meta charset="UTF-8">
+      <title>Certificado JALLOH EMPIRE</title>
+      <style>
+        body {
+          font-family: Georgia, serif;
+          text-align: center;
+          padding: 40px;
+          color: #111;
+        }
+        .certificate {
+          border: 8px double #b38b32;
+          padding: 45px 25px;
+          max-width: 850px;
+          margin: auto;
+        }
+        h1 { font-size: 32px; }
+        h2 { font-size: 26px; margin-top: 35px; }
+        .name { font-size: 28px; font-weight: bold; }
+        .number { margin-top: 30px; }
+        .signatures {
+          display: flex;
+          justify-content: space-around;
+          margin-top: 70px;
+        }
+        .signatures p {
+          border-top: 1px solid #111;
+          padding-top: 10px;
+          width: 220px;
+        }
+        button { margin-top: 30px; padding: 12px 25px; }
+        @media print {
+          button { display: none; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="certificate" id="certificate"></div>
+    </body>
+    </html>
+  `);
+
+  doc.close();
+
+  const area = doc.getElementById("certificate");
+
+  function addText(tag, value, className) {
+    const element = doc.createElement(tag);
+    element.textContent = value;
+    if (className) element.className = className;
+    area.appendChild(element);
+  }
+
+  addText("h1", "JALLOH EMPIRE");
+  addText("h2", "CERTIFICADO DE CONCLUSÃO");
+  addText("p", "Certificamos que");
+  addText("p", certificate.studentName, "name");
+  addText("p", "concluiu com aproveitamento o curso:");
+  addText("h2", certificate.course);
+  addText("p", "Data de conclusão: " + certificate.completionDate);
+  addText("p", "Número: " + certificate.number, "number");
+
+  const signatures = doc.createElement("div");
+  signatures.className = "signatures";
+
+  ["Responsável académico", "Direção"].forEach((label) => {
+    const line = doc.createElement("p");
+    line.textContent = label;
+    signatures.appendChild(line);
+  });
+
+  area.appendChild(signatures);
+
+  const button = doc.createElement("button");
+  button.textContent = "Imprimir certificado";
+  button.onclick = () => printWindow.print();
+  area.appendChild(button);
+}
+
 
   certificateStatus.textContent =
     "Certificado registado com sucesso: " + number;
