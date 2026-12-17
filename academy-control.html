@@ -127,7 +127,26 @@
   <p id="certificateStatus" role="status"></p>
 
   <h3>Certificados emitidos</h3>
-  <div id="certificateList"></div>
+  <div id="certificateList"></div><h3>Validar certificado</h3>
+
+<form id="certificateSearchForm">
+  <label for="certificateSearchNumber">
+    Número do certificado
+  </label>
+
+  <input
+    id="certificateSearchNumber"
+    type="text"
+    placeholder="Ex.: JE-CERT-2026-0001"
+    required
+  >
+
+  <button type="submit">
+    Verificar certificado
+  </button>
+</form>
+
+<div id="certificateSearchResult"></div>
 </section>
 
 <section class="module">
