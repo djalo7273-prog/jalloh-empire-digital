@@ -256,7 +256,48 @@ function loadCertificateStudents() {
 
     validateCertificate(number);
   });
-function showCertificates() {
+function validateCertificate(number) {
+  const certificates = getCertificates();
+
+  const certificate = certificates.find(
+    item =>
+      String(item.number).trim().toUpperCase() ===
+      String(number).trim().toUpperCase()
+  );
+
+  const result = document.getElementById(
+    "certificateSearchResult"
+  );
+
+  result.replaceChildren();
+
+  if (!certificate) {
+    result.textContent =
+      "Certificado não encontrado. Não existe registo com este número.";
+    return;
+  }
+
+  const title = document.createElement("h3");
+  title.textContent = "Certificado válido";
+
+  const student = document.createElement("p");
+  student.textContent =
+    "Estudante: " + certificate.studentName;
+
+  const course = document.createElement("p");
+  course.textContent =
+    "Curso: " + certificate.course;
+
+  const date = document.createElement("p");
+  date.textContent =
+    "Conclusão: " + certificate.completionDate;
+
+  const numberText = document.createElement("p");
+  numberText.textContent =
+    "Número: " + certificate.number;
+
+  result.append(title, student, course, date, numberText);
+} function showCertificates() {
   const certificates = getCertificates();
 
   certificateList.replaceChildren();
