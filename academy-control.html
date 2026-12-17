@@ -247,66 +247,7 @@ function loadCertificateStudents() {
     certificateStudent.appendChild(option);
   });
 }
-
 function showCertificates() {
-  const certificates = getCertificates();
-
-  certificateList.replaceChildren();
-
-  if (certificates.length === 0) {
-    certificateList.textContent =
-      "Ainda não existem certificados emitidos.";
-    return;
-  }
-
-  certificates.forEach((certificate) => {
-    const item = document.createElement("p");
-
-    item.textContent =
-      certificate.number + " — " +
-      certificate.studentName + " — " +
-      certificate.course;
-
-    certificateList.appendChild(item);
-  });
-}
-  certificateForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  const studentId = certificateStudent.value;
-  const completionDate = certificateDate.value;
-
-  const student = getStudents().find(
-    item => String(item.id) === String(studentId)
-  );
-
-  if (!student || !completionDate) {
-    certificateStatus.textContent =
-      "Seleciona um estudante e a data de conclusão.";
-    return;
-  }
-
-  const certificates = getCertificates();
-  const year = new Date().getFullYear();
-
-  const number =
-    "JE-CERT-" + year + "-" +
-    String(certificates.length + 1).padStart(4, "0");
-
-  const certificate = {
-    id: Date.now(),
-    number: number,
-    studentName: student.name,
-    studentCode: student.studentCode,
-    course: student.course,
-    completionDate: completionDate,
-    issueDate: new Date().toISOString()
-  };
-
-  certificates.unshift(certificate);
-
-  saveCertificates(certificates);
-  function showCertificates() {
   const certificates = getCertificates();
 
   certificateList.replaceChildren();
@@ -498,8 +439,7 @@ certificateForm.addEventListener("submit", (event) => {
 
   certificateForm.reset();
 });
-
-function saveHistory(history) {
+    function saveHistory(history) {
   localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
 }
 
