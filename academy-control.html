@@ -360,6 +360,224 @@ function updateAcademicReports() {
     history.length;
 }
 
+const PAYMENTS_KEY = "jalloh_academy_payments_v1";
+
+const paymentForm = document.getElementById("paymentForm");
+const paymentStudent = document.getElementById("paymentStudent");
+const paymentAmount = document.getElementById("paymentAmount");
+const paymentMethod = document.getElementById("paymentMethod");
+const paymentStatus = document.getElementById("paymentStatus");
+const studentAccounts = document.getElementById("studentAccounts");
+const paymentHistory = document.getElementById("paymentHistory");
+const paymentCount = document.getElementById("paymentCount");
+
+function getPayments() {
+  return readData(PAYMENTS_KEY);
+}
+
+function loadPaymentStudents() {
+  const students = getStudents();
+
+  paymentStudent.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Selecionar estudante";
+  paymentStudent.appendChild(placeholder);
+
+  students.forEach((student) => {
+    const option = document.createElement("option");
+    option.value = String(student.id);
+    option.textContent =
+      student.name + " — " + student.studentCode;
+    paymentStudent.appendChild(option);
+  });
+}
+
+function getStudentCoursePrice(student) {
+  const courses = getCourses();
+
+  const course = courses.find((item) =>
+    String(item.id) === String(student.courseId)
+  ) || courses.find((item) => item.name === student.course);
+
+  return course ? Number(course.price) : null;
+}
+
+function showStudentAccounts() {
+  const students = getStudents();
+  const payments = getPayments();
+
+  studentAccounts.replaceChildren();
+
+  if (students.length === 0) {
+    studentAccounts.textContent = "Não existem estudantes registados.";
+    return;
+  }
+
+  students.forEach((student) => {
+    const coursePrice = getStudentCoursePrice(student);
+
+    const totalPaid = payments
+      .filter((item) => String(item.studentId) === String(student.id))
+      .reduce((sum, item) => sum + Number(item.amount), 0);
+
+    const balance = coursePrice === null
+      ? null
+      : Math.max(0, coursePrice - totalPaid);
+
+    const status = coursePrice === null
+      ? "Preço do curso não encontrado"
+      : balance === 0
+        ? "Pago"
+        : totalPaid > 0
+          ? "Parcial"
+          : "Pendente";
+
+    const card = document.createElement("article");
+    card.className = "module";
+
+    const name = document.createElement("h3");
+    name.textContent = student.name;
+
+    const code = document.createElement("p");
+    code.textContent = "Código: " + student.studentCode;
+
+    const course = document.createElement("p");
+    course.textContent = "Curso: " + student.course;
+
+    const price = document.createElement("p");
+    price.textContent = "Preço do curso: " +
+      (coursePrice === null
+        ? "Não disponível"
+        : coursePrice.toLocaleString("pt-PT") + " FCFA");
+
+    const paid = document.createElement("p");
+    paid.textContent =
+      "Total pago: " + totalPaid.toLocaleString("pt-PT") + " FCFA";
+
+    const debt = document.createElement("p");
+    debt.textContent = "Saldo em dívida: " +
+      (balance === null
+        ? "Não calculado"
+        : balance.toLocaleString("pt-PT") + " FCFA");
+
+    const state = document.createElement("p");
+    state.textContent = "Estado do pagamento: " + status;
+
+    card.append(name, code, course, price, paid, debt, state);
+    studentAccounts.appendChild(card);
+  });
+}
+
+function showPaymentHistory() {
+  const payments = getPayments();
+
+  paymentHistory.replaceChildren();
+  paymentCount.textContent = String(payments.length);
+
+  if (payments.length === 0) {
+    paymentHistory.textContent = "Ainda não existem pagamentos registados.";
+    return;
+  }
+
+  payments.forEach((payment) => {
+    const card = document.createElement("article");
+    card.className = "module";
+
+    const name = document.createElement("h3");
+    name.textContent = payment.studentName;
+
+    const code = document.createElement("p");
+    code.textContent = "Código: " + payment.studentCode;
+
+    const amount = document.createElement("p");
+    amount.textContent =
+      "Valor recebido: " +
+      Number(payment.amount).toLocaleString("pt-PT") + " FCFA";
+
+    const method = document.createElement("p");
+    method.textContent = "Método: " + payment.method;
+
+    const date = document.createElement("small");
+    date.textContent = "Data: " + payment.date;
+
+    card.append(name, code, amount, method, date);
+    paymentHistory.appendChild(card);
+  });
+}
+
+paymentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const students = getStudents();
+  const student = students.find(
+    (item) => String(item.id) === paymentStudent.value
+  );
+
+  const amount = Number(paymentAmount.value);
+  const method = paymentMethod.value;
+
+  if (!student || !Number.isFinite(amount) || amount <= 0 || !method) {
+    paymentStatus.textContent = "Verifica os dados do pagamento.";
+    return;
+  }
+
+  const coursePrice = getStudentCoursePrice(student);
+
+  if (coursePrice === null || !Number.isFinite(coursePrice)) {
+    paymentStatus.textContent =
+      "Não foi possível encontrar o preço deste curso.";
+    return;
+  }
+
+  const payments = getPayments();
+
+  const totalPaid = payments
+    .filter((item) => String(item.studentId) === String(student.id))
+    .reduce((sum, item) => sum + Number(item.amount), 0);
+
+  const balance = coursePrice - totalPaid;
+
+  if (balance <= 0) {
+    paymentStatus.textContent = "Este estudante já pagou o curso.";
+    return;
+  }
+
+  if (amount > balance) {
+    paymentStatus.textContent =
+      "O valor excede o saldo em dívida de " +
+      balance.toLocaleString("pt-PT") + " FCFA.";
+    return;
+  }
+
+  payments.unshift({
+    id: Date.now(),
+    studentId: student.id,
+    studentCode: student.studentCode,
+    studentName: student.name,
+    amount: amount,
+    method: method,
+    date: new Date().toLocaleString("pt-PT")
+  });
+
+  try {
+    localStorage.setItem(PAYMENTS_KEY, JSON.stringify(payments));
+
+    paymentForm.reset();
+    paymentStatus.textContent = "Pagamento registado com sucesso!";
+
+    loadPaymentStudents();
+    showStudentAccounts();
+    showPaymentHistory();
+
+  } catch (error) {
+    console.error("Erro ao guardar pagamento:", error);
+    paymentStatus.textContent =
+      "Não foi possível guardar o pagamento.";
+  }
+});
+
 function showHistory() {
   const history = getHistory();
 
