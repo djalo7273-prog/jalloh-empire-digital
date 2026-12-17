@@ -50,6 +50,50 @@
   </section>
 
 <section class="module">
+  <h2>Gestão de pagamentos</h2>
+
+  <form id="paymentForm">
+    <label for="paymentStudent">Selecionar estudante</label>
+    <select id="paymentStudent" required>
+      <option value="">Selecionar estudante</option>
+    </select>
+
+    <label for="paymentAmount">Valor recebido (FCFA)</label>
+    <input
+      id="paymentAmount"
+      type="number"
+      min="1"
+      step="1"
+      required
+    >
+
+    <label for="paymentMethod">Método de pagamento</label>
+    <select id="paymentMethod" required>
+      <option value="">Selecionar método</option>
+      <option value="Dinheiro">Dinheiro</option>
+      <option value="Orange Money">Orange Money</option>
+      <option value="Transferência">Transferência</option>
+      <option value="Outro">Outro</option>
+    </select>
+
+    <button type="submit">Registar pagamento</button>
+  </form>
+
+  <p id="paymentStatus" role="status"></p>
+</section>
+
+<section class="module">
+  <h2>Contas dos estudantes</h2>
+  <div id="studentAccounts"></div>
+</section>
+
+<section class="module">
+  <h2>Histórico de pagamentos</h2>
+  <p>Total de pagamentos: <strong id="paymentCount">0</strong></p>
+  <div id="paymentHistory"></div>
+</section>
+
+<section class="module">
   <h2>Relatórios académicos</h2>
 
   <div class="module">
