@@ -257,6 +257,49 @@ function showCertificates() {
     certificateList.appendChild(item);
   });
 }
+  certificateForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const studentId = certificateStudent.value;
+  const completionDate = certificateDate.value;
+
+  const student = getStudents().find(
+    item => String(item.id) === String(studentId)
+  );
+
+  if (!student || !completionDate) {
+    certificateStatus.textContent =
+      "Seleciona um estudante e a data de conclusão.";
+    return;
+  }
+
+  const certificates = getCertificates();
+  const year = new Date().getFullYear();
+
+  const number =
+    "JE-CERT-" + year + "-" +
+    String(certificates.length + 1).padStart(4, "0");
+
+  const certificate = {
+    id: Date.now(),
+    number: number,
+    studentName: student.name,
+    studentCode: student.studentCode,
+    course: student.course,
+    completionDate: completionDate,
+    issueDate: new Date().toISOString()
+  };
+
+  certificates.unshift(certificate);
+
+  saveCertificates(certificates);
+  showCertificates();
+
+  certificateStatus.textContent =
+    "Certificado registado com sucesso: " + number;
+
+  certificateForm.reset();
+});
 function saveHistory(history) {
   localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
 }
