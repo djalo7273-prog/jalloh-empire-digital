@@ -9,290 +9,355 @@
 </head>
 <body>
 
-  <main class="container">
-    <header>
-      <h1>ACADEMY CONTROL</h1>
-      <p>JALLOH EMPIRE DIGITAL</p>
-      <p>Gestão de formação e estudantes</p>
-    </header>
+<main class="container">
+  <header>
+    <h1>ACADEMY CONTROL</h1>
+    <p>JALLOH EMPIRE DIGITAL</p>
+    <p>Gestão de formação e estudantes</p>
+  </header>
 
-    <section class="module">
-      <h2>Registar estudante</h2>
+  <section class="module">
+    <h2>Registar estudante</h2>
 
-      <form id="studentForm">
-        <label for="studentName">Nome completo</label>
-        <input id="studentName" type="text" required>
+    <form id="studentForm">
+      <label for="studentName">Nome completo</label>
+      <input id="studentName" type="text" required>
 
-        <label for="studentPhone">Contacto</label>
-        <input id="studentPhone" type="tel">
+      <label for="studentPhone">Contacto</label>
+      <input id="studentPhone" type="tel">
 
-        <label for="studentCourse">Selecionar curso</label>
-        <select id="studentCourse" required>
-          <option value="">A carregar cursos...</option>
-        </select>
+      <label for="studentCourse">Selecionar curso</label>
+      <select id="studentCourse" required>
+        <option value="">A carregar cursos...</option>
+      </select>
 
-        <label for="enrollmentStatus">Estado da matrícula</label>
-        <select id="enrollmentStatus" required>
-          <option value="Ativa">Ativa</option>
-          <option value="Inativa">Inativa</option>
-        </select>
+      <label for="enrollmentStatus">Estado da matrícula</label>
+      <select id="enrollmentStatus" required>
+        <option value="Ativa">Ativa</option>
+        <option value="Inativa">Inativa</option>
+      </select>
 
-        <button type="submit">Registar estudante</button>
-      </form>
+      <button type="submit">Registar estudante</button>
+    </form>
 
-      <p id="studentStatus" role="status"></p>
-    </section>
+    <p id="studentStatus" role="status"></p>
+  </section>
 
-    <section class="module">
-      <h2>Estudantes registados</h2>
-      <p>Total de estudantes: <strong id="studentCount">0</strong></p>
-      <div id="studentList"></div>
-    </section>
-  </main>
+  <section class="module">
+    <h2>Estudantes registados</h2>
+    <p>Total de estudantes: <strong id="studentCount">0</strong></p>
+    <div id="studentList"></div>
+  </section>
 
-  <script>
-    "use strict";
+  <section class="module">
+    <h2>Histórico de matrículas</h2>
+    <p>Total de movimentos: <strong id="historyCount">0</strong></p>
+    <div id="enrollmentHistory"></div>
+  </section>
+</main>
 
-    const ACADEMY_KEY = "jalloh_academy_students_v1";
-    const COURSES_KEY = "jalloh_academy_courses_v1";
+<script>
+"use strict";
 
-    const studentForm = document.getElementById("studentForm");
-    const studentName = document.getElementById("studentName");
-    const studentPhone = document.getElementById("studentPhone");
-    const studentCourse = document.getElementById("studentCourse");
-    const enrollmentStatus = document.getElementById("enrollmentStatus");
-    const studentStatus = document.getElementById("studentStatus");
-    const studentList = document.getElementById("studentList");
-    const studentCount = document.getElementById("studentCount");
+const ACADEMY_KEY = "jalloh_academy_students_v1";
+const COURSES_KEY = "jalloh_academy_courses_v1";
+const HISTORY_KEY = "jalloh_academy_enrollment_history_v1";
 
-    function getStudents() {
-      try {
-        const data = JSON.parse(
-          localStorage.getItem(ACADEMY_KEY) || "[]"
-        );
-        return Array.isArray(data) ? data : [];
-      } catch (error) {
-        console.error("Erro ao carregar estudantes:", error);
-        return [];
-      }
+const studentForm = document.getElementById("studentForm");
+const studentName = document.getElementById("studentName");
+const studentPhone = document.getElementById("studentPhone");
+const studentCourse = document.getElementById("studentCourse");
+const enrollmentStatus = document.getElementById("enrollmentStatus");
+const studentStatus = document.getElementById("studentStatus");
+const studentList = document.getElementById("studentList");
+const studentCount = document.getElementById("studentCount");
+const enrollmentHistory = document.getElementById("enrollmentHistory");
+const historyCount = document.getElementById("historyCount");
+
+function readData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Erro ao ler dados:", error);
+    return [];
+  }
+}
+
+function getStudents() {
+  return readData(ACADEMY_KEY);
+}
+
+function getCourses() {
+  return readData(COURSES_KEY);
+}
+
+function getHistory() {
+  return readData(HISTORY_KEY);
+}
+
+function saveHistory(history) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
+
+function registerHistory(student, action, status) {
+  const history = getHistory();
+
+  history.unshift({
+    id: Date.now() + Math.random(),
+    studentCode: student.studentCode,
+    studentName: student.name,
+    course: student.course,
+    action: action,
+    status: status,
+    date: new Date().toLocaleString("pt-PT")
+  });
+
+  saveHistory(history);
+}
+
+function loadCourses() {
+  const courses = getCourses();
+
+  studentCourse.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = courses.length
+    ? "Escolhe um curso"
+    : "Nenhum curso registado";
+
+  studentCourse.appendChild(placeholder);
+
+  courses.forEach((course) => {
+    const option = document.createElement("option");
+    option.value = String(course.id);
+    option.textContent = course.name;
+    studentCourse.appendChild(option);
+  });
+
+  studentCourse.disabled = courses.length === 0;
+}
+
+function ensureStudentData() {
+  const students = getStudents();
+  let changed = false;
+
+  students.forEach((student) => {
+    if (!student.studentCode) {
+      student.studentCode = "JE-STD-" + String(student.id || Date.now());
+      changed = true;
     }
 
-    function getCourses() {
-      try {
-        const data = JSON.parse(
-          localStorage.getItem(COURSES_KEY) || "[]"
-        );
-        return Array.isArray(data) ? data : [];
-      } catch (error) {
-        console.error("Erro ao carregar cursos:", error);
-        return [];
-      }
+    if (!student.enrollmentStatus) {
+      student.enrollmentStatus = "Ativa";
+      changed = true;
     }
+  });
 
-    function loadCourses() {
-      const courses = getCourses();
+  if (changed) {
+    localStorage.setItem(ACADEMY_KEY, JSON.stringify(students));
+  }
 
-      studentCourse.replaceChildren();
+  return students;
+}
 
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = courses.length
-        ? "Escolhe um curso"
-        : "Nenhum curso registado";
+function changeEnrollmentStatus(studentId) {
+  const students = getStudents();
 
-      studentCourse.appendChild(placeholder);
+  const student = students.find(
+    item => String(item.id) === String(studentId)
+  );
 
-      courses.forEach((course) => {
-        const option = document.createElement("option");
-        option.value = String(course.id);
-        option.textContent = course.name;
-        studentCourse.appendChild(option);
-      });
+  if (!student) {
+    studentStatus.textContent = "Estudante não encontrado.";
+    return;
+  }
 
-      studentCourse.disabled = courses.length === 0;
-    }
+  const previousStatus = student.enrollmentStatus;
+  const newStatus = previousStatus === "Ativa" ? "Inativa" : "Ativa";
 
-    function ensureStudentData() {
-      const students = getStudents();
-      let changed = false;
+  student.enrollmentStatus = newStatus;
 
-      students.forEach((student) => {
-        if (!student.studentCode) {
-          student.studentCode =
-            "JE-STD-" + String(student.id || Date.now());
-          changed = true;
-        }
+  const action = newStatus === "Ativa"
+    ? "Matrícula ativada"
+    : "Matrícula desativada";
 
-        if (!student.enrollmentStatus) {
-          student.enrollmentStatus = "Ativa";
-          changed = true;
-        }
-      });
+  try {
+    localStorage.setItem(ACADEMY_KEY, JSON.stringify(students));
 
-      if (changed) {
-        try {
-          localStorage.setItem(
-            ACADEMY_KEY,
-            JSON.stringify(students)
-          );
-        } catch (error) {
-          console.error("Erro ao atualizar estudantes:", error);
-        }
-      }
+    registerHistory(student, action, newStatus);
 
-      return students;
-    }
+    studentStatus.textContent =
+      "Estado atualizado e registado no histórico!";
 
-    function changeEnrollmentStatus(studentId) {
-      const students = getStudents();
+    showStudents();
+    showHistory();
 
-      const student = students.find(
-        (item) => String(item.id) === String(studentId)
-      );
+  } catch (error) {
+    console.error("Erro ao atualizar matrícula:", error);
+    studentStatus.textContent =
+      "Não foi possível guardar a alteração.";
+  }
+}
 
-      if (!student) {
-        studentStatus.textContent =
-          "Não foi possível encontrar o estudante.";
-        return;
-      }
+function showStudents() {
+  const students = ensureStudentData();
 
-      student.enrollmentStatus =
-        student.enrollmentStatus === "Ativa"
-          ? "Inativa"
-          : "Ativa";
+  studentList.replaceChildren();
+  studentCount.textContent = String(students.length);
 
-      try {
-        localStorage.setItem(
-          ACADEMY_KEY,
-          JSON.stringify(students)
-        );
+  if (students.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "Ainda não existem estudantes registados.";
+    studentList.appendChild(message);
+    return;
+  }
 
-        studentStatus.textContent =
-          "Estado da matrícula atualizado com sucesso!";
+  students.forEach((student) => {
+    const card = document.createElement("article");
+    card.className = "module";
 
-        showStudents();
+    const code = document.createElement("p");
+    code.textContent = "Código: " + student.studentCode;
 
-      } catch (error) {
-        console.error("Erro ao atualizar matrícula:", error);
-        studentStatus.textContent =
-          "Não foi possível atualizar a matrícula.";
-      }
-    }
+    const name = document.createElement("h3");
+    name.textContent = student.name;
 
-    function showStudents() {
-      const students = ensureStudentData();
+    const course = document.createElement("p");
+    course.textContent = "Curso: " + student.course;
 
-      studentList.replaceChildren();
-      studentCount.textContent = String(students.length);
+    const phone = document.createElement("p");
+    phone.textContent =
+      "Contacto: " + (student.phone || "Não indicado");
 
-      if (students.length === 0) {
-        const message = document.createElement("p");
-        message.textContent =
-          "Ainda não existem estudantes registados.";
-        studentList.appendChild(message);
-        return;
-      }
+    const status = document.createElement("p");
+    status.textContent =
+      "Estado da matrícula: " + student.enrollmentStatus;
 
-      students.forEach((student) => {
-        const card = document.createElement("article");
-        card.className = "module";
+    const date = document.createElement("small");
+    date.textContent = "Registado em: " + student.date;
 
-        const code = document.createElement("p");
-        code.textContent = "Código: " + student.studentCode;
+    const button = document.createElement("button");
 
-        const name = document.createElement("h3");
-        name.textContent = student.name;
+    button.textContent = student.enrollmentStatus === "Ativa"
+      ? "Desativar matrícula"
+      : "Ativar matrícula";
 
-        const course = document.createElement("p");
-        course.textContent = "Curso: " + student.course;
-
-        const phone = document.createElement("p");
-        phone.textContent =
-          "Contacto: " + (student.phone || "Não indicado");
-
-        const status = document.createElement("p");
-        status.textContent =
-          "Estado da matrícula: " + student.enrollmentStatus;
-
-        const date = document.createElement("small");
-        date.textContent = "Registado em: " + student.date;
-
-        const button = document.createElement("button");
-
-        if (student.enrollmentStatus === "Ativa") {
-          button.textContent = "Desativar matrícula";
-        } else {
-          button.textContent = "Ativar matrícula";
-        }
-
-        button.type = "button";
-        button.addEventListener("click", () => {
-          changeEnrollmentStatus(student.id);
-        });
-
-        card.append(code, name, course, phone, status, date, button);
-        studentList.appendChild(card);
-      });
-    }
-
-    studentForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-
-      const name = studentName.value.trim();
-      const phone = studentPhone.value.trim();
-      const courseId = studentCourse.value;
-      const status = enrollmentStatus.value;
-
-      const courses = getCourses();
-
-      const selectedCourse = courses.find(
-        (course) => String(course.id) === courseId
-      );
-
-      if (!name || !selectedCourse ||
-          !["Ativa", "Inativa"].includes(status)) {
-        studentStatus.textContent =
-          "Verifica o nome, o curso e o estado da matrícula.";
-        return;
-      }
-
-      const students = getStudents();
-      const studentId = Date.now();
-
-      students.push({
-        id: studentId,
-        studentCode: "JE-STD-" + String(studentId),
-        name,
-        phone,
-        course: selectedCourse.name,
-        courseId: selectedCourse.id,
-        enrollmentStatus: status,
-        date: new Date().toLocaleString("pt-PT")
-      });
-
-      try {
-        localStorage.setItem(
-          ACADEMY_KEY,
-          JSON.stringify(students)
-        );
-
-        studentForm.reset();
-        studentStatus.textContent =
-          "Estudante registado com sucesso!";
-
-        loadCourses();
-        showStudents();
-
-      } catch (error) {
-        console.error("Erro ao guardar estudante:", error);
-        studentStatus.textContent =
-          "Não foi possível guardar o estudante.";
-      }
+    button.type = "button";
+    button.addEventListener("click", () => {
+      changeEnrollmentStatus(student.id);
     });
+
+    card.append(code, name, course, phone, status, date, button);
+    studentList.appendChild(card);
+  });
+}
+
+function showHistory() {
+  const history = getHistory();
+
+  enrollmentHistory.replaceChildren();
+  historyCount.textContent = String(history.length);
+
+  if (history.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "Ainda não existem movimentos no histórico.";
+    enrollmentHistory.appendChild(message);
+    return;
+  }
+
+  history.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "module";
+
+    const name = document.createElement("h3");
+    name.textContent = item.studentName;
+
+    const code = document.createElement("p");
+    code.textContent = "Código: " + item.studentCode;
+
+    const course = document.createElement("p");
+    course.textContent = "Curso: " + item.course;
+
+    const action = document.createElement("p");
+    action.textContent = "Ação: " + item.action;
+
+    const status = document.createElement("p");
+    status.textContent = "Novo estado: " + item.status;
+
+    const date = document.createElement("small");
+    date.textContent = "Data e hora: " + item.date;
+
+    card.append(name, code, course, action, status, date);
+    enrollmentHistory.appendChild(card);
+  });
+}
+
+studentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const name = studentName.value.trim();
+  const phone = studentPhone.value.trim();
+  const courseId = studentCourse.value;
+  const status = enrollmentStatus.value;
+
+  const courses = getCourses();
+
+  const selectedCourse = courses.find(
+    course => String(course.id) === courseId
+  );
+
+  if (!name || !selectedCourse ||
+      !["Ativa", "Inativa"].includes(status)) {
+    studentStatus.textContent =
+      "Verifica o nome, o curso e o estado da matrícula.";
+    return;
+  }
+
+  const students = getStudents();
+  const studentId = Date.now();
+
+  const student = {
+    id: studentId,
+    studentCode: "JE-STD-" + String(studentId),
+    name: name,
+    phone: phone,
+    course: selectedCourse.name,
+    courseId: selectedCourse.id,
+    enrollmentStatus: status,
+    date: new Date().toLocaleString("pt-PT")
+  };
+
+  try {
+    students.push(student);
+    localStorage.setItem(ACADEMY_KEY, JSON.stringify(students));
+
+    registerHistory(
+      student,
+      "Matrícula criada",
+      status
+    );
+
+    studentForm.reset();
+    studentStatus.textContent =
+      "Estudante registado e matrícula adicionada ao histórico!";
 
     loadCourses();
     showStudents();
-  </script>
+    showHistory();
+
+  } catch (error) {
+    console.error("Erro ao guardar estudante:", error);
+    studentStatus.textContent =
+      "Não foi possível guardar o estudante.";
+  }
+});
+
+loadCourses();
+showStudents();
+showHistory();
+</script>
 
 </body>
 </html>
