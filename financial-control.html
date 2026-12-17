@@ -7,20 +7,17 @@
   <meta name="theme-color" content="#06101f">
   <title>FINANCIAL CONTROL | JALLOH EMPIRE</title>
   <link rel="stylesheet" href="assets/css/styles.css">
-
   <style>
     .finance-container {
       max-width: 1000px;
       margin: 25px auto;
       padding: 16px;
     }
-
     .finance-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 14px;
     }
-
     .finance-card {
       background: #101e32;
       border: 1px solid #34506d;
@@ -29,22 +26,16 @@
       margin-bottom: 18px;
       color: white;
     }
-
-    .finance-card h2 {
-      color: #d6ad50;
-    }
-
+    .finance-card h2 { color: #d6ad50; }
     .finance-value {
       font-size: 23px;
       font-weight: bold;
       overflow-wrap: anywhere;
     }
-
     .finance-card label {
       display: block;
       margin: 12px 0 6px;
     }
-
     .finance-card input,
     .finance-card select {
       width: 100%;
@@ -55,7 +46,6 @@
       border-radius: 8px;
       box-sizing: border-box;
     }
-
     .finance-card button {
       width: 100%;
       padding: 13px;
@@ -67,27 +57,16 @@
       font-weight: bold;
       cursor: pointer;
     }
-
     .finance-item {
       padding: 13px 0;
       border-bottom: 1px solid #34506d;
       overflow-wrap: anywhere;
     }
-
-    .income {
-      color: #58d68d;
-    }
-
-    .expense {
-      color: #ff7777;
-    }
-
-    .finance-status {
-      color: #d6ad50;
-    }
+    .income { color: #58d68d; }
+    .expense { color: #ff7777; }
+    .finance-status { color: #d6ad50; }
   </style>
 </head>
-
 <body>
 
 <header>
@@ -96,69 +75,35 @@
 </header>
 
 <main class="finance-container">
-
   <h2>Painel financeiro</h2>
 
   <section class="finance-grid">
-
     <div class="finance-card">
       <h2>Receitas</h2>
-      <div class="finance-value income" id="incomeTotal">
-        0 FCFA
-      </div>
+      <div class="finance-value income" id="incomeTotal">0 FCFA</div>
     </div>
-
     <div class="finance-card">
       <h2>Despesas</h2>
-      <div class="finance-value expense" id="expenseTotal">
-        0 FCFA
-      </div>
+      <div class="finance-value expense" id="expenseTotal">0 FCFA</div>
     </div>
-
     <div class="finance-card">
       <h2>Resultado</h2>
-      <div class="finance-value" id="balanceTotal">
-        0 FCFA
-      </div>
+      <div class="finance-value" id="balanceTotal">0 FCFA</div>
     </div>
-
   </section>
 
   <section class="finance-card">
-
     <h2>Registar despesa</h2>
-
     <form id="expenseForm">
+      <label for="expenseDescription">Descrição da despesa</label>
+      <input type="text" id="expenseDescription"
+        placeholder="Ex.: Transporte" maxlength="120" required>
 
-      <label for="expenseDescription">
-        Descrição da despesa
-      </label>
+      <label for="expenseAmount">Valor (FCFA)</label>
+      <input type="number" id="expenseAmount"
+        min="1" step="1" placeholder="Ex.: 5000" required>
 
-      <input
-        type="text"
-        id="expenseDescription"
-        placeholder="Ex.: Transporte"
-        maxlength="120"
-        required
-      >
-
-      <label for="expenseAmount">
-        Valor (FCFA)
-      </label>
-
-      <input
-        type="number"
-        id="expenseAmount"
-        min="1"
-        step="1"
-        placeholder="Ex.: 5000"
-        required
-      >
-
-      <label for="expenseCategory">
-        Categoria
-      </label>
-
+      <label for="expenseCategory">Categoria</label>
       <select id="expenseCategory" required>
         <option value="">Selecionar categoria</option>
         <option value="Transporte">Transporte</option>
@@ -170,32 +115,18 @@
         <option value="Outros">Outros</option>
       </select>
 
-      <button type="submit">
-        REGISTAR DESPESA
-      </button>
-
+      <button type="submit">REGISTAR DESPESA</button>
       <p id="expenseStatus" class="finance-status" role="status"></p>
-
     </form>
-
   </section>
 
   <section class="finance-card">
-
     <h2>Histórico financeiro</h2>
-
     <p id="historyCount">Movimentos: 0</p>
-
-    <div id="financeHistory">
-      A carregar...
-    </div>
-
+    <div id="financeHistory">A carregar...</div>
   </section>
 
-  <p>
-    <a href="index.html">← Voltar ao painel principal</a>
-  </p>
-
+  <p><a href="index.html">← Voltar ao painel principal</a></p>
 </main>
 
 <footer>
@@ -206,31 +137,25 @@
 <script>
 "use strict";
 
-// CHAVES DE DADOS
-
+// FONTES DE DADOS
 const SALES_KEY = "jalloh_sales_records_v1";
 const EXPENSE_KEY = "jalloh_financial_expenses_v1";
+const PAYMENT_KEY = "jalloh_academy_payments_v1";
 
 // ELEMENTOS
-
 const incomeTotal = document.getElementById("incomeTotal");
 const expenseTotal = document.getElementById("expenseTotal");
 const balanceTotal = document.getElementById("balanceTotal");
-
 const expenseForm = document.getElementById("expenseForm");
 const expenseStatus = document.getElementById("expenseStatus");
-
 const financeHistory = document.getElementById("financeHistory");
 const historyCount = document.getElementById("historyCount");
 
 // LER DADOS
-
 function readFinanceData(key) {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "[]");
-
     return Array.isArray(data) ? data : [];
-
   } catch (error) {
     console.error("Erro ao ler dados:", error);
     return [];
@@ -238,35 +163,36 @@ function readFinanceData(key) {
 }
 
 // FORMATAR MOEDA
-
 function formatMoney(value) {
   return Math.round(value).toLocaleString("pt-PT") + " FCFA";
 }
 
 // MOSTRAR PAINEL FINANCEIRO
-
 function showFinance() {
-
   const sales = readFinanceData(SALES_KEY);
   const expenses = readFinanceData(EXPENSE_KEY);
+  const payments = readFinanceData(PAYMENT_KEY);
 
-  // CALCULAR RECEITAS
-
-  const income = sales.reduce((sum, sale) => {
+  // RECEITAS DAS VENDAS
+  const salesIncome = sales.reduce((sum, sale) => {
     return sum + (Number(sale.total) || 0);
   }, 0);
 
-  // CALCULAR DESPESAS
+  // RECEITAS DOS PAGAMENTOS DA ACADEMIA
+  const academyIncome = payments.reduce((sum, payment) => {
+    return sum + (Number(payment.amount) || 0);
+  }, 0);
 
+  // TOTAL DE RECEITAS
+  const income = salesIncome + academyIncome;
+
+  // TOTAL DE DESPESAS
   const expense = expenses.reduce((sum, item) => {
     return sum + (Number(item.amount) || 0);
   }, 0);
 
-  // CALCULAR RESULTADO
-
+  // RESULTADO FINANCEIRO
   const balance = income - expense;
-
-  // ATUALIZAR INDICADORES
 
   incomeTotal.textContent = formatMoney(income);
   expenseTotal.textContent = formatMoney(expense);
@@ -275,96 +201,85 @@ function showFinance() {
   balanceTotal.style.color =
     balance >= 0 ? "#58d68d" : "#ff7777";
 
-  // PREPARAR HISTÓRICO
-
+  // HISTÓRICO DE MOVIMENTOS
   const history = [];
 
   sales.forEach(sale => {
-
     history.push({
       type: "Receita",
       description: "Venda: " + (sale.product || "Produto"),
       amount: Number(sale.total) || 0,
-      date: sale.date || ""
+      date: sale.date || "",
+      sortDate: Date.parse(sale.date) || 0
     });
+  });
 
+  payments.forEach(payment => {
+    history.push({
+      type: "Receita",
+      description:
+        "Pagamento Academia: " +
+        (payment.studentName || "Estudante"),
+      category:
+        "Academia — " + (payment.method || "Método não indicado"),
+      amount: Number(payment.amount) || 0,
+      date: payment.date || "",
+      sortDate: Date.parse(payment.date) || 0
+    });
   });
 
   expenses.forEach(item => {
-
     history.push({
       type: "Despesa",
       description: item.description || "Despesa",
       category: item.category || "Outros",
       amount: Number(item.amount) || 0,
-      date: item.date || ""
+      date: item.date || "",
+      sortDate: Date.parse(item.date) || 0
     });
-
   });
 
-  // ORDENAR POR DATA
-
-  history.sort((a, b) => {
-    return new Date(b.date) - new Date(a.date);
-  });
+  history.sort((a, b) => b.sortDate - a.sortDate);
 
   financeHistory.replaceChildren();
-
-  historyCount.textContent =
-    "Movimentos: " + history.length;
+  historyCount.textContent = "Movimentos: " + history.length;
 
   if (history.length === 0) {
-
     financeHistory.textContent =
       "Ainda não existem movimentos financeiros.";
-
     return;
   }
 
-  // MOSTRAR MOVIMENTOS
-
   history.forEach(item => {
-
     const row = document.createElement("div");
     row.className = "finance-item";
 
     const title = document.createElement("strong");
-
-    title.textContent =
-      item.type + " — " + item.description;
+    title.textContent = item.type + " — " + item.description;
 
     const amount = document.createElement("p");
-
     amount.textContent =
       (item.type === "Receita" ? "+ " : "- ") +
       formatMoney(item.amount);
-
     amount.className =
       item.type === "Receita" ? "income" : "expense";
 
     const category = document.createElement("p");
-
     category.textContent =
       item.category ? "Categoria: " + item.category : "";
 
     const date = document.createElement("small");
-
     date.textContent = item.date
-      ? new Date(item.date).toLocaleString("pt-PT")
+      ? item.date
       : "Data não disponível";
 
     row.append(title, amount, category, date);
-
     financeHistory.appendChild(row);
-
   });
-
 }
 
 // REGISTAR DESPESA
-
 expenseForm.addEventListener("submit", function(event) {
-
   event.preventDefault();
 
   const description =
@@ -376,74 +291,49 @@ expenseForm.addEventListener("submit", function(event) {
   const category =
     document.getElementById("expenseCategory").value;
 
-  // VALIDAR DADOS
-
   if (
     !description ||
     !Number.isSafeInteger(amount) ||
     amount <= 0 ||
     !category
   ) {
-
     expenseStatus.textContent =
       "Erro: verifica os dados da despesa.";
-
     return;
   }
 
-  // CARREGAR DESPESAS
-
   const expenses = readFinanceData(EXPENSE_KEY);
 
-  // CRIAR NOVA DESPESA
-
   const newExpense = {
-
     id: Date.now().toString(),
-
     description: description,
-
     amount: amount,
-
     category: category,
-
     date: new Date().toISOString()
-
   };
 
   expenses.push(newExpense);
 
-  // GUARDAR
-
   try {
-
     localStorage.setItem(
       EXPENSE_KEY,
       JSON.stringify(expenses)
     );
 
     expenseForm.reset();
-
     expenseStatus.textContent =
       "Despesa registada com sucesso!";
 
     showFinance();
-
   } catch (error) {
-
     expenseStatus.textContent =
       "Não foi possível guardar a despesa.";
-
     console.error(error);
-
   }
-
 });
 
 // INICIALIZAR
-
 showFinance();
-
 </script>
 
 </body>
