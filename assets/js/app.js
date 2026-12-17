@@ -9,7 +9,8 @@ const moduleLinks = {
   "FINANCIAL CONTROL": "financial-control.html",
   "ACADEMY CONTROL": "academy-control.html",
   "COURSES CONTROL": "courses-control.html",
-  "PAYMENTS CONTROL": "payments-control.html"
+  "PAYMENTS CONTROL": "payments-control.html",
+  "REPORTS CONTROL": "reports-control.html"
 };
 
 modules.forEach((module) => {
