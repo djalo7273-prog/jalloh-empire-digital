@@ -102,6 +102,28 @@
 </section>
 
 <section class="module">
+  <h2>CERTIFICATES CONTROL</h2>
+  <p>Emissão e gestão de certificados académicos.</p>
+
+  <form id="certificateForm">
+    <label for="certificateStudent">Selecionar estudante</label>
+    <select id="certificateStudent" required>
+      <option value="">Selecionar estudante</option>
+    </select>
+
+    <label for="certificateDate">Data de conclusão</label>
+    <input id="certificateDate" type="date" required>
+
+    <button type="submit">Emitir certificado</button>
+  </form>
+
+  <p id="certificateStatus" role="status"></p>
+
+  <h3>Certificados emitidos</h3>
+  <div id="certificateList"></div>
+</section>
+
+<section class="module">
   <h2>Relatórios académicos</h2>
 
   <div class="module">
