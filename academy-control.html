@@ -901,13 +901,13 @@ studentForm.addEventListener("submit", (event) => {
 });
 
 loadCourses();
- loadCertificateStudents();
+showStudents();
+loadCertificateStudents();
 showCertificates();
-  certificateStatus.textContent =
+
+certificateStatus.textContent =
   "Estudantes encontrados: " +
   Math.max(0, certificateStudent.options.length - 1);
-showStudents();
-showHistory();
   updateAcademicReports();
   loadPaymentStudents();
 showStudentAccounts();
