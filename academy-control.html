@@ -378,7 +378,7 @@ const paymentStatus = document.getElementById("paymentStatus");
 const studentAccounts = document.getElementById("studentAccounts");
 const paymentHistory = document.getElementById("paymentHistory");
 const paymentCount = document.getElementById("paymentCount");
-
+const paymentReceipts = document.getElementById("paymentReceipts");
 function getPayments() {
   return readData(PAYMENTS_KEY);
 }
@@ -512,6 +512,94 @@ function showPaymentHistory() {
 
     card.append(name, code, amount, method, date);
     paymentHistory.appendChild(card);
+  });
+}
+
+function printPaymentReceipt(paymentId) {
+  const payment = getPayments().find(
+    item => String(item.id) === String(paymentId)
+  );
+
+  if (!payment) {
+    alert("Recibo não encontrado.");
+    return;
+  }
+
+  const receiptWindow = window.open("", "_blank");
+
+  if (!receiptWindow) {
+    alert("Permite a abertura de janelas para imprimir o recibo.");
+    return;
+  }
+
+  const doc = receiptWindow.document;
+  doc.open();
+  doc.write("<!DOCTYPE html><html lang='pt'><head><meta charset='UTF-8'><title>Recibo JALLOH EMPIRE</title><style>body{font-family:Arial,sans-serif;padding:30px;color:#111}h1,h2{text-align:center}.receipt{max-width:600px;margin:auto;border:2px solid #222;padding:25px}p{padding:8px 0;border-bottom:1px solid #ddd}.footer{text-align:center;margin-top:30px}@media print{button{display:none}}</style></head><body><div class='receipt' id='receipt'></div></body></html>");
+  doc.close();
+
+  const receipt = doc.getElementById("receipt");
+
+  function addLine(label, value) {
+    const p = doc.createElement("p");
+    p.textContent = label + ": " + value;
+    receipt.appendChild(p);
+  }
+
+  const title = doc.createElement("h1");
+  title.textContent = "JALLOH EMPIRE";
+  receipt.appendChild(title);
+
+  const subtitle = doc.createElement("h2");
+  subtitle.textContent = "RECIBO DE PAGAMENTO";
+  receipt.appendChild(subtitle);
+
+  addLine("Número do recibo", "JE-REC-" + payment.id);
+  addLine("Estudante", payment.studentName);
+  addLine("Código", payment.studentCode);
+  addLine("Valor recebido", Number(payment.amount).toLocaleString("pt-PT") + " FCFA");
+  addLine("Método de pagamento", payment.method);
+  addLine("Data", payment.date);
+
+  const footer = doc.createElement("p");
+  footer.className = "footer";
+  footer.textContent = "Obrigado pela confiança na JALLOH EMPIRE ACADEMY.";
+  receipt.appendChild(footer);
+
+  const button = doc.createElement("button");
+  button.textContent = "Imprimir recibo";
+  button.onclick = () => receiptWindow.print();
+  receipt.appendChild(button);
+}
+
+function showPaymentReceipts() {
+  const payments = getPayments();
+
+  paymentReceipts.replaceChildren();
+
+  if (payments.length === 0) {
+    paymentReceipts.textContent = "Ainda não existem recibos.";
+    return;
+  }
+
+  payments.forEach(payment => {
+    const card = document.createElement("article");
+    card.className = "module";
+
+    const name = document.createElement("p");
+    name.textContent = "Estudante: " + payment.studentName;
+
+    const number = document.createElement("p");
+    number.textContent = "Recibo: JE-REC-" + payment.id;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Abrir e imprimir recibo";
+    button.addEventListener("click", () => {
+      printPaymentReceipt(payment.id);
+    });
+
+    card.append(name, number, button);
+    paymentReceipts.appendChild(card);
   });
 }
 
