@@ -9,130 +9,224 @@
 </head>
 <body>
 
-  <main class="container">
-    <header>
-      <h1>COURSES CONTROL</h1>
-      <p>JALLOH EMPIRE DIGITAL</p>
-      <p>Gestão central de cursos e formações</p>
-    </header>
+<main class="container">
+  <header>
+    <h1>COURSES CONTROL</h1>
+    <p>JALLOH EMPIRE DIGITAL</p>
+    <p>Gestão central de cursos e formações</p>
+  </header>
 
-    <section class="module">
-      <h2>Registar novo curso</h2>
+  <section class="module">
+    <h2>Registar novo curso</h2>
 
-      <form id="courseForm">
-        <label for="courseName">Nome do curso</label>
-        <input id="courseName" type="text" required>
+    <form id="courseForm">
+      <label for="courseName">Nome do curso</label>
+      <input id="courseName" type="text" required>
 
-        <label for="courseDuration">Duração</label>
-        <input id="courseDuration" type="text" placeholder="Ex.: 3 meses" required>
+      <label for="courseDuration">Duração</label>
+      <input id="courseDuration" type="text"
+        placeholder="Ex.: 3 meses" required>
 
-        <label for="coursePrice">Preço (FCFA)</label>
-        <input id="coursePrice" type="number" min="0" step="1" required>
+      <label for="coursePrice">Preço (FCFA)</label>
+      <input id="coursePrice" type="number"
+        min="0" step="1" required>
 
-        <button type="submit">Registar curso</button>
-      </form>
+      <button type="submit">Registar curso</button>
+    </form>
 
-      <p id="courseStatus" role="status"></p>
-    </section>
+    <p id="courseStatus" role="status"></p>
+  </section>
 
-    <section class="module">
-      <h2>Cursos disponíveis</h2>
-      <p>Total de cursos: <strong id="courseCount">0</strong></p>
-      <div id="courseList"></div>
-    </section>
-  </main>
+  <section class="module">
+    <h2>Resumo dos cursos</h2>
+    <p>Total de cursos: <strong id="courseCount">0</strong></p>
+    <p>Cursos ativos: <strong id="activeCount">0</strong></p>
+    <p>Cursos inativos: <strong id="inactiveCount">0</strong></p>
+  </section>
 
-  <script>
-    "use strict";
+  <section class="module">
+    <h2>Cursos disponíveis</h2>
+    <div id="courseList"></div>
+  </section>
+</main>
 
-    const COURSES_KEY = "jalloh_academy_courses_v1";
+<script>
+"use strict";
 
-    const courseForm = document.getElementById("courseForm");
-    const courseName = document.getElementById("courseName");
-    const courseDuration = document.getElementById("courseDuration");
-    const coursePrice = document.getElementById("coursePrice");
-    const courseStatus = document.getElementById("courseStatus");
-    const courseList = document.getElementById("courseList");
-    const courseCount = document.getElementById("courseCount");
+const COURSES_KEY = "jalloh_academy_courses_v1";
 
-    function getCourses() {
-      try {
-        const data = JSON.parse(localStorage.getItem(COURSES_KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch (error) {
-        console.error("Erro ao carregar cursos:", error);
-        return [];
-      }
-    }
+const courseForm = document.getElementById("courseForm");
+const courseName = document.getElementById("courseName");
+const courseDuration = document.getElementById("courseDuration");
+const coursePrice = document.getElementById("coursePrice");
+const courseStatus = document.getElementById("courseStatus");
+const courseList = document.getElementById("courseList");
+const courseCount = document.getElementById("courseCount");
+const activeCount = document.getElementById("activeCount");
+const inactiveCount = document.getElementById("inactiveCount");
 
-    function showCourses() {
-      const courses = getCourses();
+function getCourses() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(COURSES_KEY) || "[]"
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Erro ao carregar cursos:", error);
+    return [];
+  }
+}
 
-      courseList.replaceChildren();
-      courseCount.textContent = String(courses.length);
+function saveCourses(courses) {
+  localStorage.setItem(COURSES_KEY, JSON.stringify(courses));
+}
 
-      if (courses.length === 0) {
-        const message = document.createElement("p");
-        message.textContent = "Ainda não existem cursos registados.";
-        courseList.appendChild(message);
-        return;
-      }
+function showCourses() {
+  const courses = getCourses();
 
-      courses.forEach((course) => {
-        const card = document.createElement("article");
-        card.className = "module";
+  courseList.replaceChildren();
 
-        const name = document.createElement("h3");
-        name.textContent = course.name;
+  const active = courses.filter(
+    course => course.status !== "Inativa"
+  ).length;
 
-        const duration = document.createElement("p");
-        duration.textContent = "Duração: " + course.duration;
+  const inactive = courses.length - active;
 
-        const price = document.createElement("p");
-        price.textContent =
-          "Preço: " + Number(course.price).toLocaleString("pt-PT") + " FCFA";
+  courseCount.textContent = String(courses.length);
+  activeCount.textContent = String(active);
+  inactiveCount.textContent = String(inactive);
 
-        card.append(name, duration, price);
-        courseList.appendChild(card);
-      });
-    }
+  if (courses.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "Ainda não existem cursos registados.";
+    courseList.appendChild(message);
+    return;
+  }
 
-    courseForm.addEventListener("submit", (event) => {
-      event.preventDefault();
+  courses.forEach((course) => {
+    const card = document.createElement("article");
+    card.className = "module";
 
-      const name = courseName.value.trim();
-      const duration = courseDuration.value.trim();
-      const price = Number(coursePrice.value);
+    const name = document.createElement("h3");
+    name.textContent = course.name;
 
-      if (!name || !duration || coursePrice.value.trim() === "" ||
-          !Number.isFinite(price) || price < 0) {
-        courseStatus.textContent = "Verifica os dados do curso.";
-        return;
-      }
+    const duration = document.createElement("p");
+    duration.textContent = "Duração: " + course.duration;
 
-      const courses = getCourses();
+    const price = document.createElement("p");
+    price.textContent =
+      "Preço: " +
+      Number(course.price).toLocaleString("pt-PT") +
+      " FCFA";
 
-      courses.push({
-        id: Date.now(),
-        name,
-        duration,
-        price,
-        date: new Date().toISOString()
-      });
+    const status = document.createElement("p");
+    status.textContent =
+      "Estado: " +
+      (course.status === "Inativa" ? "Inativa" : "Ativa");
 
-      try {
-        localStorage.setItem(COURSES_KEY, JSON.stringify(courses));
-        courseForm.reset();
-        courseStatus.textContent = "Curso registado com sucesso!";
-        showCourses();
-      } catch (error) {
-        console.error("Erro ao guardar curso:", error);
-        courseStatus.textContent = "Não foi possível guardar o curso.";
-      }
+    const toggleButton = document.createElement("button");
+    toggleButton.type = "button";
+    toggleButton.textContent =
+      course.status === "Inativa"
+        ? "Ativar curso"
+        : "Desativar curso";
+
+    toggleButton.addEventListener("click", () => {
+      const updatedCourses = getCourses();
+
+      const index = updatedCourses.findIndex(
+        item => item.id === course.id
+      );
+
+      if (index === -1) return;
+
+      updatedCourses[index].status =
+        updatedCourses[index].status === "Inativa"
+          ? "Ativa"
+          : "Inativa";
+
+      saveCourses(updatedCourses);
+      showCourses();
+      courseStatus.textContent = "Estado do curso atualizado.";
     });
 
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Eliminar curso";
+
+    deleteButton.addEventListener("click", () => {
+      const confirmed = confirm(
+        "Tens a certeza de que queres eliminar este curso?"
+      );
+
+      if (!confirmed) return;
+
+      const updatedCourses = getCourses().filter(
+        item => item.id !== course.id
+      );
+
+      saveCourses(updatedCourses);
+      showCourses();
+      courseStatus.textContent = "Curso eliminado.";
+    });
+
+    card.append(
+      name,
+      duration,
+      price,
+      status,
+      toggleButton,
+      deleteButton
+    );
+
+    courseList.appendChild(card);
+  });
+}
+
+courseForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const name = courseName.value.trim();
+  const duration = courseDuration.value.trim();
+  const price = Number(coursePrice.value);
+
+  if (
+    !name ||
+    !duration ||
+    coursePrice.value.trim() === "" ||
+    !Number.isFinite(price) ||
+    price < 0
+  ) {
+    courseStatus.textContent = "Verifica os dados do curso.";
+    return;
+  }
+
+  const courses = getCourses();
+
+  courses.push({
+    id: Date.now(),
+    name,
+    duration,
+    price,
+    status: "Ativa",
+    date: new Date().toISOString()
+  });
+
+  try {
+    saveCourses(courses);
+    courseForm.reset();
+    courseStatus.textContent =
+      "Curso registado com sucesso!";
     showCourses();
-  </script>
+  } catch (error) {
+    console.error("Erro ao guardar curso:", error);
+    courseStatus.textContent =
+      "Não foi possível guardar o curso.";
+  }
+});
+
+showCourses();
+</script>
 
 </body>
 </html>
