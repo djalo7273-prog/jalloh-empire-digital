@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06101f">
+<title>PAYMENTS CONTROL | JALLOH EMPIRE</title>
+<link rel="stylesheet" href="assets/css/styles.css">
+<style>
+.records {
+  max-width: 750px;
+  margin: 24px auto;
+  padding: 20px;
+  background: #101e32;
+  border-radius: 14px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 12px;
+  margin: 20px auto;
+  max-width: 750px;
+}
+.summary article {
+  background: #101e32;
+  border: 1px solid #34506d;
+  padding: 16px;
+  border-radius: 12px;
+}
+.summary strong {
+  display: block;
+  color: #d6ad50;
+  font-size: 20px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+input, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin: 8px 0;
+  background: #071426;
+  color: white;
+  border: 1px solid #34506d;
+  border-radius: 8px;
+}
+.record {
+  padding: 14px 0;
+  border-bottom: 1px solid #34506d;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.status { color: #d6ad50; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>PAYMENTS CONTROL</h1>
+<p>JALLOH EMPIRE DIGITAL</p>
+<p>Gestão central de pagamentos</p>
+</header>
+
+<main>
+
+<section class="summary">
+<article>
+Total recebido
+<strong id="totalReceived">0 FCFA</strong>
+</article>
+<article>
+Número de pagamentos
+<strong id="totalPayments">0</strong>
+</article>
+<article>
+Dinheiro
+<strong id="cashTotal">0 FCFA</strong>
+</article>
+<article>
+Orange Money
+<strong id="orangeTotal">0 FCFA</strong>
+</article>
+<article>
+Transferências
+<strong id="transferTotal">0 FCFA</strong>
+</article>
+<article>
+Outros métodos
+<strong id="otherTotal">0 FCFA</strong>
+</article>
+</section>
+
+<section class="records">
+<h2>Pesquisar pagamentos</h2>
+
+<label for="paymentSearch">Nome, código de estudante ou recibo</label>
+<input
+id="paymentSearch"
+type="search"
+placeholder="Escrever para pesquisar..."
+>
+
+<label for="methodFilter">Filtrar por método</label>
+<select id="methodFilter">
+<option value="">Todos os métodos</option>
+<option value="Dinheiro">Dinheiro</option>
+<option value="Orange Money">Orange Money</option>
+<option value="Transferência">Transferência</option>
+<option value="Outro">Outro</option>
+</select>
+
+<p id="searchStatus" class="status"></p>
+</section>
+
+<section class="records">
+<h2>Histórico central de pagamentos</h2>
+<p>Os registos são consultados diretamente da ACADEMY CONTROL.</p>
+<div id="paymentList"></div>
+</section>
+
+</main>
+
+<footer>
+<p>JALLOH EMPIRE DIGITAL © 2026</p>
+<p>PAYMENTS CONTROL — Gestão financeira</p>
+<p><a href="academy-control.html">Abrir ACADEMY CONTROL</a></p>
+<p><a href="index.html">Voltar ao painel principal</a></p>
+</footer>
+
+<script>
+"use strict";
+
+const PAYMENTS_KEY = "jalloh_academy_payments_v1";
+
+function getPayments() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(PAYMENTS_KEY) || "[]"
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Erro ao consultar pagamentos:", error);
+    return [];
+  }
+}
+
+function formatMoney(value) {
+  return Number(value || 0).toLocaleString("pt-PT") + " FCFA";
+}
+
+function showSummary() {
+  const payments = getPayments();
+
+  const total = payments.reduce(
+    (sum, payment) => sum + (Number(payment.amount) || 0),
+    0
+  );
+
+  function totalByMethod(method) {
+    return payments
+      .filter(payment => payment.method === method)
+      .reduce(
+        (sum, payment) => sum + (Number(payment.amount) || 0),
+        0
+      );
+  }
+
+  document.getElementById("totalReceived").textContent =
+    formatMoney(total);
+
+  document.getElementById("totalPayments").textContent =
+    String(payments.length);
+
+  document.getElementById("cashTotal").textContent =
+    formatMoney(totalByMethod("Dinheiro"));
+
+  document.getElementById("orangeTotal").textContent =
+    formatMoney(totalByMethod("Orange Money"));
+
+  document.getElementById("transferTotal").textContent =
+    formatMoney(totalByMethod("Transferência"));
+
+  document.getElementById("otherTotal").textContent =
+    formatMoney(totalByMethod("Outro"));
+}
+
+function showPayments() {
+  const payments = getPayments();
+  const list = document.getElementById("paymentList");
+  const search = document.getElementById("paymentSearch")
+    .value.trim().toLowerCase();
+  const method = document.getElementById("methodFilter").value;
+  const status = document.getElementById("searchStatus");
+
+  list.replaceChildren();
+
+  const filtered = payments.filter(payment => {
+    const receipt = "je-rec-" + payment.id;
+
+    const matchesSearch =
+      String(payment.studentName || "").toLowerCase().includes(search) ||
+      String(payment.studentCode || "").toLowerCase().includes(search) ||
+      receipt.includes(search);
+
+    const matchesMethod =
+      !method || payment.method === method;
+
+    return matchesSearch && matchesMethod;
+  });
+
+  status.textContent =
+    "Pagamentos encontrados: " + filtered.length;
+
+  if (filtered.length === 0) {
+    list.textContent =
+      payments.length === 0
+        ? "Ainda não existem pagamentos registados na Academia."
+        : "Não foram encontrados pagamentos com estes critérios.";
+    return;
+  }
+
+  filtered.forEach(payment => {
+    const card = document.createElement("article");
+    card.className = "record";
+
+    const title = document.createElement("h3");
+    title.textContent = payment.studentName || "Estudante sem nome";
+
+    const details = [
+      "Código: " + (payment.studentCode || "Não indicado"),
+      "Recibo: JE-REC-" + payment.id,
+      "Valor recebido: " + formatMoney(payment.amount),
+      "Método: " + (payment.method || "Não indicado"),
+      "Data: " + (payment.date || "Não indicada")
+    ];
+
+    card.appendChild(title);
+
+    details.forEach(detail => {
+      const p = document.createElement("p");
+      p.textContent = detail;
+      card.appendChild(p);
+    });
+
+    list.appendChild(card);
+  });
+}
+
+document.getElementById("paymentSearch")
+  .addEventListener("input", showPayments);
+
+document.getElementById("methodFilter")
+  .addEventListener("change", showPayments);
+
+showSummary();
+showPayments();
+</script>
+
+</body>
+</html>
