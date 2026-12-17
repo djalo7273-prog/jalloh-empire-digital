@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06101f">
+  <title>REPORTS CONTROL | JALLOH EMPIRE</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .reports-container {
+      max-width: 1000px;
+      margin: 25px auto;
+      padding: 16px;
+    }
+    .reports-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+    .report-card {
+      background: #101e32;
+      border: 1px solid #34506d;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      color: white;
+    }
+    .report-card h2 {
+      color: #d6ad50;
+      font-size: 17px;
+    }
+    .report-value {
+      font-size: 22px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+    .report-item {
+      border-bottom: 1px solid #34506d;
+      padding: 12px 0;
+      overflow-wrap: anywhere;
+    }
+    .positive { color: #58d68d; }
+    .negative { color: #ff7777; }
+    .report-card button,
+    .report-card select {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #34506d;
+      margin-top: 8px;
+    }
+    .report-card button {
+      background: #d6ad50;
+      color: #071426;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .report-card select {
+      background: #071426;
+      color: white;
+    }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .report-card { background: white !important; color: black !important; border: 1px solid #999; }
+      .report-card h2 { color: black !important; }
+      .no-print, header a { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>JALLOH EMPIRE</h1>
+  <p>REPORTS CONTROL — RELATÓRIOS</p>
+</header>
+
+<main class="reports-container">
+
+  <h2>Relatório geral da empresa</h2>
+  <p id="reportDate">A preparar relatório...</p>
+
+  <section class="reports-grid">
+    <div class="report-card">
+      <h2>Receitas totais</h2>
+      <div class="report-value positive" id="totalIncome">0 FCFA</div>
+    </div>
+
+    <div class="report-card">
+      <h2>Despesas totais</h2>
+      <div class="report-value negative" id="totalExpenses">0 FCFA</div>
+    </div>
+
+    <div class="report-card">
+      <h2>Resultado financeiro</h2>
+      <div class="report-value" id="financialResult">0 FCFA</div>
+    </div>
+
+    <div class="report-card">
+      <h2>Pagamentos da Academia</h2>
+      <div class="report-value" id="academyPayments">0 FCFA</div>
+    </div>
+
+    <div class="report-card">
+      <h2>Vendas registadas</h2>
+      <div class="report-value" id="salesCount">0</div>
+    </div>
+
+    <div class="report-card">
+      <h2>Pagamentos registados</h2>
+      <div class="report-value" id="paymentsCount">0</div>
+    </div>
+  </section>
+
+  <section class="report-card">
+    <h2>Resumo financeiro</h2>
+    <div id="financialSummary">A carregar...</div>
+  </section>
+
+  <section class="report-card">
+    <h2>Movimentos financeiros</h2>
+    <label for="movementFilter">Filtrar movimentos:</label>
+    <select id="movementFilter" class="no-print">
+      <option value="todos">Todos os movimentos</option>
+      <option value="receita">Receitas</option>
+      <option value="despesa">Despesas</option>
+      <option value="venda">Vendas</option>
+      <option value="academia">Pagamentos da Academia</option>
+    </select>
+    <div id="movementHistory">A carregar...</div>
+  </section>
+
+  <section class="report-card">
+    <h2>Resumo operacional</h2>
+    <div id="operationalSummary">A carregar...</div>
+  </section>
+
+  <section class="report-card no-print">
+    <h2>Exportar relatório</h2>
+    <p>Imprime ou guarda este relatório em PDF através do Safari.</p>
+    <button type="button" id="printReport">IMPRIMIR / GUARDAR PDF</button>
+    <button type="button" id="refreshReport">ATUALIZAR RELATÓRIO</button>
+  </section>
+
+  <p class="no-print">
+    <a href="index.html">← Voltar ao painel principal</a>
+  </p>
+
+</main>
+
+<footer>
+  <p>JALLOH EMPIRE DIGITAL © 2026</p>
+  <p>REPORTS CONTROL — Protótipo em desenvolvimento</p>
+</footer>
+
+<script>
+"use strict";
+
+const REPORT_KEYS = {
+  sales: "jalloh_sales_records_v1",
+  expenses: "jalloh_financial_expenses_v1",
+  payments: "jalloh_academy_payments_v1",
+  students: "jalloh_academy_students_v1",
+  courses: "jalloh_academy_courses_v1",
+  projects: "jalloh_projects_v1"
+};
+
+function readReportData(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (error) {
+    console.error("Erro ao ler " + key, error);
+    return [];
+  }
+}
+
+function money(value) {
+  return Math.round(value).toLocaleString("pt-PT") + " FCFA";
+}
+
+function safeAmount(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}
+
+function createReportItem(title, detail, amount, type) {
+  const item = document.createElement("div");
+  item.className = "report-item";
+
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+
+  const description = document.createElement("p");
+  description.textContent = detail || "Sem informação adicional.";
+
+  const value = document.createElement("p");
+  value.textContent =
+    (type === "despesa" ? "- " : "+ ") + money(amount);
+  value.className = type === "despesa" ? "negative" : "positive";
+
+  item.append(heading, description, value);
+  return item;
+}
+
+function generateReport() {
+  const sales = readReportData(REPORT_KEYS.sales);
+  const expenses = readReportData(REPORT_KEYS.expenses);
+  const payments = readReportData(REPORT_KEYS.payments);
+  const students = readReportData(REPORT_KEYS.students);
+  const courses = readReportData(REPORT_KEYS.courses);
+  const projects = readReportData(REPORT_KEYS.projects);
+
+  const salesTotal = sales.reduce(
+    (sum, sale) => sum + safeAmount(sale.total), 0
+  );
+
+  const academyTotal = payments.reduce(
+    (sum, payment) => sum + safeAmount(payment.amount), 0
+  );
+
+  const expensesTotal = expenses.reduce(
+    (sum, expense) => sum + safeAmount(expense.amount), 0
+  );
+
+  const income = salesTotal + academyTotal;
+  const result = income - expensesTotal;
+
+  document.getElementById("totalIncome").textContent = money(income);
+  document.getElementById("totalExpenses").textContent = money(expensesTotal);
+  document.getElementById("financialResult").textContent = money(result);
+  document.getElementById("academyPayments").textContent = money(academyTotal);
+  document.getElementById("salesCount").textContent = sales.length;
+  document.getElementById("paymentsCount").textContent = payments.length;
+
+  const resultElement = document.getElementById("financialResult");
+  resultElement.className =
+    "report-value " + (result >= 0 ? "positive" : "negative");
+
+  document.getElementById("reportDate").textContent =
+    "Gerado em: " + new Date().toLocaleString("pt-PT");
+
+  const summary = document.getElementById("financialSummary");
+  summary.replaceChildren();
+
+  [
+    ["Receitas das vendas", salesTotal],
+    ["Pagamentos da Academia", academyTotal],
+    ["Total de receitas", income],
+    ["Total de despesas", expensesTotal],
+    ["Resultado financeiro", result]
+  ].forEach(([label, amount]) => {
+    const line = document.createElement("p");
+    line.textContent = label + ": " + money(amount);
+    summary.appendChild(line);
+  });
+
+  const movements = [];
+
+  sales.forEach(sale => {
+    movements.push({
+      kind: "venda",
+      type: "receita",
+      title: "Venda",
+      detail: sale.product || "Produto",
+      amount: safeAmount(sale.total),
+      date: sale.date || ""
+    });
+  });
+
+  payments.forEach(payment => {
+    movements.push({
+      kind: "academia",
+      type: "receita",
+      title: "Pagamento da Academia",
+      detail:
+        (payment.studentName || "Estudante") +
+        " — " + (payment.method || "Método não indicado"),
+      amount: safeAmount(payment.amount),
+      date: payment.date || ""
+    });
+  });
+
+  expenses.forEach(expense => {
+    movements.push({
+      kind: "despesa",
+      type: "despesa",
+      title: "Despesa",
+      detail:
+        (expense.description || "Despesa") +
+        " — " + (expense.category || "Outros"),
+      amount: safeAmount(expense.amount),
+      date: expense.date || ""
+    });
+  });
+
+  movements.sort((a, b) => {
+    return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
+  });
+
+  window.reportMovements = movements;
+  showMovements();
+
+  const operational = document.getElementById("operationalSummary");
+  operational.replaceChildren();
+
+  [
+    "Estudantes registados: " + students.length,
+    "Cursos registados: " + courses.length,
+    "Projetos registados: " + projects.length
+  ].forEach(text => {
+    const line = document.createElement("p");
+    line.textContent = text;
+    operational.appendChild(line);
+  });
+}
+
+function showMovements() {
+  const filter = document.getElementById("movementFilter").value;
+  const container = document.getElementById("movementHistory");
+  container.replaceChildren();
+
+  const all = window.reportMovements || [];
+  const filtered = all.filter(item => {
+    if (filter === "todos") return true;
+    if (filter === "receita") return item.type === "receita";
+    if (filter === "despesa") return item.type === "despesa";
+    return item.kind === filter;
+  });
+
+  if (filtered.length === 0) {
+    container.textContent = "Não existem movimentos para este filtro.";
+    return;
+  }
+
+  filtered.forEach(item => {
+    const detail = item.date
+      ? item.date
+      : "Data não disponível";
+
+    container.appendChild(
+      createReportItem(item.title, item.detail + " — " + detail,
+        item.amount, item.type)
+    );
+  });
+}
+
+document.getElementById("movementFilter")
+  .addEventListener("change", showMovements);
+
+document.getElementById("printReport")
+  .addEventListener("click", () => window.print());
+
+document.getElementById("refreshReport")
+  .addEventListener("click", generateReport);
+
+generateReport();
+</script>
+
+</body>
+</html>
