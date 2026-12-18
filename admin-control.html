@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06101f">
+<title>ADMIN CONTROL | JALLOH EMPIRE</title>
+<link rel="stylesheet" href="assets/css/styles.css?v=3">
+<style>
+.admin-container{max-width:1000px;margin:25px auto;padding:16px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.admin-card{background:#101e32;border:1px solid #34506d;border-radius:12px;padding:16px;margin-bottom:14px;color:white;overflow-wrap:anywhere}
+.admin-card h2,.admin-card h3{color:#d6ad50}
+.admin-value{font-size:24px;font-weight:bold}
+.admin-form{display:grid;gap:12px}
+.admin-form input,.admin-form select,.admin-card select{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #34506d;background:#071426;color:white;margin-top:5px}
+.admin-form button,.admin-card button{padding:11px;border:0;border-radius:8px;background:#d6ad50;color:#071426;font-weight:bold;margin:5px 5px 5px 0;cursor:pointer}
+.admin-card .delete-button{background:#a83c48;color:white}
+.admin-meta{color:#c1ccda;font-size:14px}
+.admin-warning{border-left:4px solid #d6ad50;padding:12px;background:#17253a}
+</style>
+</head>
+<body>
+
+<header>
+<h1>JALLOH EMPIRE</h1>
+<p>ADMIN CONTROL — ADMINISTRAÇÃO E SEGURANÇA</p>
+</header>
+
+<main class="admin-container">
+
+<h2>Painel administrativo</h2>
+<p>Gestão de utilizadores, perfis, permissões e atividades.</p>
+
+<div class="admin-card admin-warning">
+<strong>Nota de segurança:</strong>
+Este módulo é uma ferramenta administrativa local. Os dados ficam guardados neste navegador. Não constitui autenticação segura nem protege os restantes módulos.
+</div>
+
+<section class="admin-grid">
+<div class="admin-card">
+<h3>Total de utilizadores</h3>
+<div class="admin-value" id="totalUsers">0</div>
+</div>
+<div class="admin-card">
+<h3>Administradores</h3>
+<div class="admin-value" id="adminUsers">0</div>
+</div>
+<div class="admin-card">
+<h3>Ativos</h3>
+<div class="admin-value" id="activeUsers">0</div>
+</div>
+<div class="admin-card">
+<h3>Atividades</h3>
+<div class="admin-value" id="totalActivities">0</div>
+</div>
+</section>
+
+<section class="admin-card">
+<h2>Registar utilizador</h2>
+
+<form id="userForm" class="admin-form">
+<label>
+Nome completo
+<input id="userName" type="text" maxlength="100" required>
+</label>
+
+<label>
+E-mail ou identificador
+<input id="userEmail" type="text" maxlength="120" required>
+</label>
+
+<label>
+Perfil
+<select id="userRole" required>
+<option value="Administrador">Administrador</option>
+<option value="Gestor">Gestor</option>
+<option value="Operador">Operador</option>
+<option value="Formador">Formador</option>
+<option value="Estudante">Estudante</option>
+</select>
+</label>
+
+<label>
+Estado
+<select id="userStatus">
+<option value="Ativo">Ativo</option>
+<option value="Inativo">Inativo</option>
+</select>
+</label>
+
+<button type="submit">Registar utilizador</button>
+</form>
+</section>
+
+<section class="admin-card">
+<h2>Utilizadores registados</h2>
+
+<label for="userFilter">Filtrar por perfil:</label>
+<select id="userFilter">
+<option value="Todos">Todos</option>
+<option value="Administrador">Administrador</option>
+<option value="Gestor">Gestor</option>
+<option value="Operador">Operador</option>
+<option value="Formador">Formador</option>
+<option value="Estudante">Estudante</option>
+</select>
+
+<div id="userList">A carregar utilizadores...</div>
+</section>
+
+<section class="admin-card">
+<h2>Permissões por perfil</h2>
+<p class="admin-meta">Referência informativa. Não aplica bloqueios técnicos aos outros módulos.</p>
+<div id="permissionList"></div>
+</section>
+
+<section class="admin-card">
+<h2>Registo de atividades</h2>
+<div id="activityList">Ainda não existem atividades.</div>
+<button type="button" id="clearActivities">Limpar histórico de atividades</button>
+</section>
+
+</main>
+
+<footer>
+JALLOH EMPIRE DIGITAL © 2026
+<p>ADMIN CONTROL — Protótipo em desenvolvimento</p>
+</footer>
+
+<script>
+"use strict";
+
+const USER_KEY = "jalloh_admin_users_v1";
+const ACTIVITY_KEY = "jalloh_admin_activities_v1";
+
+const userForm = document.getElementById("userForm");
+const userList = document.getElementById("userList");
+const userFilter = document.getElementById("userFilter");
+const activityList = document.getElementById("activityList");
+
+function readData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Erro ao ler dados:", error);
+    return [];
+  }
+}
+
+function saveData(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function registerActivity(description) {
+  const activities = readData(ACTIVITY_KEY);
+
+  activities.unshift({
+    id: Date.now(),
+    description: description,
+    date: new Date().toLocaleString("pt-PT")
+  });
+
+  saveData(ACTIVITY_KEY, activities.slice(0, 200));
+}
+
+function makeElement(tag, content, className) {
+  const element = document.createElement(tag);
+  element.textContent = content || "";
+  if (className) element.className = className;
+  return element;
+}
+
+function updateSummary(users, activities) {
+  document.getElementById("totalUsers").textContent = users.length;
+  document.getElementById("adminUsers").textContent =
+    users.filter(user => user.role === "Administrador").length;
+  document.getElementById("activeUsers").textContent =
+    users.filter(user => user.status === "Ativo").length;
+  document.getElementById("totalActivities").textContent = activities.length;
+}
+
+function showPermissions() {
+  const permissions = [
+    ["Administrador", "Gestão administrativa e configuração geral"],
+    ["Gestor", "Acompanhamento de operações e relatórios"],
+    ["Operador", "Execução de tarefas operacionais"],
+    ["Formador", "Gestão de atividades de formação"],
+    ["Estudante", "Acesso a conteúdos de aprendizagem"]
+  ];
+
+  const container = document.getElementById("permissionList");
+  container.replaceChildren();
+
+  permissions.forEach(permission => {
+    const item = makeElement("p", permission[0] + ": " + permission[1]);
+    container.appendChild(item);
+  });
+}
+
+function showActivities() {
+  const activities = readData(ACTIVITY_KEY);
+  activityList.replaceChildren();
+
+  if (activities.length === 0) {
+    activityList.textContent = "Ainda não existem atividades.";
+    return;
+  }
+
+  activities.forEach(activity => {
+    const item = document.createElement("div");
+    item.className = "admin-card";
+    item.appendChild(makeElement("p", activity.description));
+    item.appendChild(makeElement("p", activity.date, "admin-meta"));
+    activityList.appendChild(item);
+  });
+}
+
+function showUsers() {
+  const users = readData(USER_KEY);
+  const activities = readData(ACTIVITY_KEY);
+  const filter = userFilter.value;
+
+  updateSummary(users, activities);
+  userList.replaceChildren();
+
+  const visibleUsers = users.filter(user =>
+    filter === "Todos" || user.role === filter
+  );
+
+  if (visibleUsers.length === 0) {
+    userList.textContent = "Ainda não existem utilizadores registados.";
+    showActivities();
+    return;
+  }
+
+  visibleUsers.forEach(user => {
+    const card = document.createElement("article");
+    card.className = "admin-card";
+
+    card.appendChild(makeElement("h3", user.name));
+    card.appendChild(makeElement("p", "Identificador: " + user.email));
+    card.appendChild(makeElement("p", "Perfil: " + user.role));
+    card.appendChild(makeElement("p", "Estado: " + user.status));
+
+    const statusSelect = document.createElement("select");
+
+    ["Ativo", "Inativo"].forEach(status => {
+      const option = document.createElement("option");
+      option.value = status;
+      option.textContent = status;
+      statusSelect.appendChild(option);
+    });
+
+    statusSelect.value = user.status;
+
+    statusSelect.addEventListener("change", () => {
+      updateUser(user.id, {status: statusSelect.value});
+    });
+
+    card.appendChild(makeElement("label", "Alterar estado"));
+    card.appendChild(statusSelect);
+
+    const roleSelect = document.createElement("select");
+
+    ["Administrador", "Gestor", "Operador", "Formador", "Estudante"].forEach(role => {
+      const option = document.createElement("option");
+      option.value = role;
+      option.textContent = role;
+      roleSelect.appendChild(option);
+    });
+
+    roleSelect.value = user.role;
+
+    roleSelect.addEventListener("change", () => {
+      updateUser(user.id, {role: roleSelect.value});
+    });
+
+    card.appendChild(makeElement("label", "Alterar perfil"));
+    card.appendChild(roleSelect);
+
+    const deleteButton = makeElement("button", "Eliminar utilizador");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.addEventListener("click", () => deleteUser(user.id));
+
+    card.appendChild(deleteButton);
+    userList.appendChild(card);
+  });
+
+  showActivities();
+}
+
+function updateUser(id, changes) {
+  const users = readData(USER_KEY);
+
+  const updated = users.map(user =>
+    String(user.id) === String(id)
+      ? {...user, ...changes}
+      : user
+  );
+
+  saveData(USER_KEY, updated);
+  registerActivity("Dados do utilizador atualizados.");
+  showUsers();
+}
+
+function deleteUser(id) {
+  if (!confirm("Tens a certeza de que queres eliminar este utilizador?")) {
+    return;
+  }
+
+  const users = readData(USER_KEY);
+  const updated = users.filter(user => String(user.id) !== String(id));
+
+  saveData(USER_KEY, updated);
+  registerActivity("Utilizador eliminado.");
+  showUsers();
+}
+
+userForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = document.getElementById("userName").value.trim();
+  const email = document.getElementById("userEmail").value.trim();
+
+  if (!name || !email) {
+    alert("Preenche o nome e o identificador.");
+    return;
+  }
+
+  const users = readData(USER_KEY);
+
+  const duplicate = users.some(user =>
+    user.email.toLowerCase() === email.toLowerCase()
+  );
+
+  if (duplicate) {
+    alert("Este identificador já está registado.");
+    return;
+  }
+
+  users.push({
+    id: Date.now(),
+    name: name,
+    email: email,
+    role: document.getElementById("userRole").value,
+    status: document.getElementById("userStatus").value,
+    createdAt: new Date().toISOString()
+  });
+
+  try {
+    saveData(USER_KEY, users);
+    registerActivity("Novo utilizador registado: " + name);
+    userForm.reset();
+    showUsers();
+    alert("Utilizador registado com sucesso.");
+  } catch (error) {
+    alert("Não foi possível guardar os dados.");
+    console.error(error);
+  }
+});
+
+userFilter.addEventListener("change", showUsers);
+
+document.getElementById("clearActivities").addEventListener("click", () => {
+  if (!confirm("Queres limpar todo o histórico de atividades?")) {
+    return;
+  }
+
+  saveData(ACTIVITY_KEY, []);
+  showUsers();
+});
+
+showPermissions();
+showUsers();
+</script>
+
+</body>
+</html>
