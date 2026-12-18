@@ -235,7 +235,7 @@ function showFinance() {
       description: "Venda: " + (sale.product || "Produto"),
       amount: Number(sale.total) || 0,
       date: sale.date || "",
-      sortDate: parseMovementDate(item.date)
+      sortDate: parseMovementDate(sale.date)
     });
   });
 
@@ -249,7 +249,7 @@ function showFinance() {
         "Academia — " + (payment.method || "Método não indicado"),
       amount: Number(payment.amount) || 0,
       date: payment.date || "",
-      sortDate: Date.parse(payment.date) || 0
+      sortDate: parseMovementDate(item.date)
     });
   });
 
