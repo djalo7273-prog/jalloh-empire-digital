@@ -11,7 +11,8 @@ const moduleLinks = {
   "COURSES CONTROL": "courses-control.html",
   "PAYMENTS CONTROL": "payments-control.html",
   "REPORTS CONTROL": "reports-control.html",
-  "PROJECT CONTROL": "project-control.html"
+  "PROJECT CONTROL": "project-control.html",
+  "ADMIN CONTROL": "admin-control.html"
 };
 
 modules.forEach((module) => {
