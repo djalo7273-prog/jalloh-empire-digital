@@ -181,6 +181,30 @@ function money(value) {
 function safeAmount(value) {
   const amount = Number(value);
   return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}function parseMovementDate(value) {
+  if (!value) return 0;
+
+  const text = String(value).trim();
+
+  const match = text.match(
+    /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,\s*(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
+  );
+
+  if (match) {
+    const [, day, month, year, hour = "0", minute = "0", second = "0"] = match;
+
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second)
+    ).getTime();
+  }
+
+  const parsed = Date.parse(text);
+  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 function createReportItem(title, detail, amount, type) {
@@ -294,8 +318,8 @@ function generateReport() {
   });
 
   movements.sort((a, b) => {
-    return (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
-  });
+  return parseMovementDate(b.date) - parseMovementDate(a.date);
+});
 
   window.reportMovements = movements;
   showMovements();
