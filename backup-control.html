@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06101f">
+  <title>BACKUP CONTROL | JALLOH EMPIRE</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .backup-container {
+      max-width: 900px;
+      margin: 25px auto;
+      padding: 16px;
+    }
+    .backup-card {
+      background: #101e32;
+      border: 1px solid #34506d;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      color: white;
+    }
+    .backup-card h2 {
+      color: #d6ad50;
+      font-size: 18px;
+    }
+    .backup-card button,
+    .backup-card input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    .backup-card button {
+      background: #d6ad50;
+      color: #071426;
+      border: 0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .backup-card input {
+      background: #071426;
+      color: white;
+      border: 1px solid #34506d;
+    }
+    .backup-status {
+      padding: 12px;
+      background: #071426;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+    .warning {
+      color: #ffd27a;
+    }
+    .success {
+      color: #58d68d;
+    }
+    .backup-list {
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>JALLOH EMPIRE</h1>
+  <p>BACKUP CONTROL — PROTEÇÃO DE DADOS</p>
+</header>
+
+<main class="backup-container">
+
+  <section class="backup-card">
+    <h2>Estado do sistema</h2>
+    <p id="backupStatus" class="backup-status">
+      A verificar armazenamento...
+    </p>
+    <div id="backupSummary" class="backup-list"></div>
+  </section>
+
+  <section class="backup-card">
+    <h2>Exportar cópia de segurança</h2>
+    <p>
+      Guarda uma cópia dos dados existentes no armazenamento
+      local deste navegador.
+    </p>
+    <button type="button" id="exportBackup">
+      EXPORTAR BACKUP
+    </button>
+  </section>
+
+  <section class="backup-card">
+    <h2>Restaurar cópia de segurança</h2>
+    <p class="warning">
+      Atenção: a restauração substitui os dados atuais das
+      chaves incluídas no backup. Exporta primeiro uma cópia
+      dos dados atuais.
+    </p>
+    <input
+      type="file"
+      id="backupFile"
+      accept=".json,application/json"
+    >
+    <button type="button" id="restoreBackup">
+      RESTAURAR BACKUP
+    </button>
+  </section>
+
+  <section class="backup-card">
+    <h2>Recomendações</h2>
+    <ul>
+      <li>Faz backups regularmente.</li>
+      <li>Guarda os ficheiros numa localização segura.</li>
+      <li>Não partilhes backups com pessoas não autorizadas.</li>
+      <li>Testa a restauração antes de depender do backup.</li>
+    </ul>
+  </section>
+
+  <p>
+    <a href="index.html">← Voltar ao painel principal</a>
+  </p>
+
+</main>
+
+<footer>
+  <p>JALLOH EMPIRE DIGITAL © 2026</p>
+  <p>BACKUP CONTROL — Protótipo em desenvolvimento</p>
+</footer>
+
+<script>
+"use strict";
+
+const BACKUP_KEYS = [
+  "jalloh_business_records_v1",
+  "jalloh_sales_records_v1",
+  "jalloh_stock_records_v1",
+  "jalloh_stock_movements_v1",
+  "jalloh_academy_students_v1",
+  "jalloh_academy_courses_v1",
+  "jalloh_academy_enrollment_history_v1",
+  "jalloh_academy_certificates_v1",
+  "jalloh_academy_payments_v1",
+  "jalloh_financial_expenses_v1",
+  "jalloh_projects_v1",
+  "jalloh_admin_users_v1",
+  "jalloh_admin_activities_v1"
+];
+
+const backupStatus = document.getElementById("backupStatus");
+const backupSummary = document.getElementById("backupSummary");
+const backupFile = document.getElementById("backupFile");
+
+function readStoredData(key) {
+  const raw = localStorage.getItem(key);
+
+  if (raw === null) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    return {
+      invalidStoredData: true,
+      rawValue: raw
+    };
+  }
+}
+
+function refreshBackupStatus() {
+  let found = 0;
+  let empty = 0;
+  let invalid = 0;
+
+  BACKUP_KEYS.forEach(key => {
+    const value = readStoredData(key);
+
+    if (value === null) {
+      empty++;
+    } else if (value && value.invalidStoredData) {
+      invalid++;
+    } else {
+      found++;
+    }
+  });
+
+  backupStatus.textContent =
+    "Chaves encontradas: " + found +
+    " | Sem registos: " + empty +
+    " | Dados inválidos: " + invalid;
+
+  backupSummary.replaceChildren();
+
+  BACKUP_KEYS.forEach(key => {
+    const line = document.createElement("div");
+    const exists = localStorage.getItem(key) !== null;
+
+    line.textContent =
+      (exists ? "✓ " : "— ") + key;
+
+    backupSummary.appendChild(line);
+  });
+}
+
+function createBackup() {
+  const data = {};
+
+  BACKUP_KEYS.forEach(key => {
+    const raw = localStorage.getItem(key);
+
+    if (raw !== null) {
+      try {
+        data[key] = JSON.parse(raw);
+      } catch (error) {
+        throw new Error(
+          "Dados inválidos encontrados em: " + key
+        );
+      }
+    }
+  });
+
+  return {
+    system: "JALLOH EMPIRE DIGITAL",
+    backupVersion: 1,
+    createdAt: new Date().toISOString(),
+    keys: data
+  };
+}
+
+document.getElementById("exportBackup")
+  .addEventListener("click", () => {
+    try {
+      const backup = createBackup();
+
+      const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: "application/json" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download =
+        "jalloh-empire-backup-" +
+        new Date().toISOString().slice(0, 10) +
+        ".json";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      backupStatus.textContent =
+        "Backup exportado. Confirma que o ficheiro foi guardado no iPhone.";
+      backupStatus.className =
+        "backup-status success";
+
+    } catch (error) {
+      backupStatus.textContent = error.message;
+      backupStatus.className =
+        "backup-status warning";
+    }
+  });
+
+document.getElementById("restoreBackup")
+  .addEventListener("click", async () => {
+    const file = backupFile.files[0];
+
+    if (!file) {
+      backupStatus.textContent =
+        "Seleciona primeiro um ficheiro de backup.";
+      return;
+    }
+
+    if (!confirm(
+      "A restauração substituirá as chaves incluídas no backup. " +
+      "Já exportaste uma cópia dos dados atuais?"
+    )) {
+      return;
+    }
+
+    try {
+      const content = await file.text();
+      const backup = JSON.parse(content);
+
+      if (
+        !backup ||
+        backup.system !== "JALLOH EMPIRE DIGITAL" ||
+        backup.backupVersion !== 1 ||
+        !backup.keys ||
+        typeof backup.keys !== "object" ||
+        Array.isArray(backup.keys)
+      ) {
+        throw new Error("Ficheiro de backup inválido.");
+      }
+
+      const importedKeys = Object.keys(backup.keys);
+
+      if (
+        importedKeys.length === 0 ||
+        importedKeys.some(key => !BACKUP_KEYS.includes(key))
+      ) {
+        throw new Error(
+          "O backup contém chaves desconhecidas ou está vazio."
+        );
+      }
+
+      importedKeys.forEach(key => {
+        JSON.stringify(backup.keys[key]);
+      });
+
+      const previous = {};
+
+      importedKeys.forEach(key => {
+        previous[key] = localStorage.getItem(key);
+      });
+
+      try {
+        importedKeys.forEach(key => {
+          localStorage.setItem(
+            key,
+            JSON.stringify(backup.keys[key])
+          );
+        });
+      } catch (error) {
+        importedKeys.forEach(key => {
+          if (previous[key] === null) {
+            localStorage.removeItem(key);
+          } else {
+            localStorage.setItem(key, previous[key]);
+          }
+        });
+
+        throw error;
+      }
+
+      backupStatus.textContent =
+        "Restauração concluída. Chaves restauradas: " +
+        importedKeys.length;
+
+      backupStatus.className =
+        "backup-status success";
+
+      refreshBackupStatus();
+
+    } catch (error) {
+      backupStatus.textContent =
+        "Erro na restauração: " + error.message;
+
+      backupStatus.className =
+        "backup-status warning";
+    }
+  });
+
+refreshBackupStatus();
+</script>
+
+</body>
+</html>
