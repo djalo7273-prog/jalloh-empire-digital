@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06101f">
+  <title>PROJECT CONTROL | JALLOH EMPIRE</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .project-container {
+      max-width: 1000px;
+      margin: 25px auto;
+      padding: 16px;
+    }
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+    .project-card {
+      background: #101e32;
+      border: 1px solid #34506d;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      color: white;
+      overflow-wrap: anywhere;
+    }
+    .project-card h2, .project-card h3 {
+      color: #d6ad50;
+    }
+    .project-value {
+      font-size: 23px;
+      font-weight: bold;
+    }
+    .project-form {
+      display: grid;
+      gap: 12px;
+    }
+    .project-form input,
+    .project-form textarea,
+    .project-form select,
+    .project-card select,
+    .project-card input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #34506d;
+      background: #071426;
+      color: white;
+      margin-top: 5px;
+    }
+    .project-form button,
+    .project-card button {
+      padding: 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #d6ad50;
+      color: #071426;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px 5px 5px 0;
+    }
+    .project-card .delete-button {
+      background: #a83c48;
+      color: white;
+    }
+    .project-progress {
+      height: 10px;
+      background: #263b54;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .project-progress div {
+      height: 100%;
+      background: #d6ad50;
+    }
+    .project-meta {
+      color: #c1ccda;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>JALLOH EMPIRE</h1>
+  <p>PROJECT CONTROL — GESTÃO DE PROJETOS</p>
+</header>
+
+<main class="project-container">
+
+  <h2>Painel de projetos</h2>
+  <p>Registo, acompanhamento de prazos, prioridades e progresso.</p>
+
+  <section class="project-grid">
+    <div class="project-card">
+      <h3>Total de projetos</h3>
+      <div class="project-value" id="totalProjects">0</div>
+    </div>
+    <div class="project-card">
+      <h3>Em andamento</h3>
+      <div class="project-value" id="activeProjects">0</div>
+    </div>
+    <div class="project-card">
+      <h3>Concluídos</h3>
+      <div class="project-value" id="completedProjects">0</div>
+    </div>
+    <div class="project-card">
+      <h3>Em espera</h3>
+      <div class="project-value" id="pendingProjects">0</div>
+    </div>
+  </section>
+
+  <section class="project-card">
+    <h2>Registar novo projeto</h2>
+
+    <form id="projectForm" class="project-form">
+      <label>
+        Nome do projeto
+        <input type="text" id="projectName" maxlength="100" required>
+      </label>
+
+      <label>
+        Descrição
+        <textarea id="projectDescription" rows="3" maxlength="1000"></textarea>
+      </label>
+
+      <label>
+        Responsável
+        <input type="text" id="projectResponsible" maxlength="100">
+      </label>
+
+      <label>
+        Prioridade
+        <select id="projectPriority" required>
+          <option value="Normal">Normal</option>
+          <option value="Alta">Alta</option>
+          <option value="Urgente">Urgente</option>
+        </select>
+      </label>
+
+      <label>
+        Prazo de conclusão
+        <input type="date" id="projectDeadline">
+      </label>
+
+      <button type="submit">Registar projeto</button>
+    </form>
+  </section>
+
+  <section class="project-card">
+    <h2>Lista de projetos</h2>
+
+    <label for="projectFilter">Filtrar por estado:</label>
+    <select id="projectFilter">
+      <option value="Todos">Todos</option>
+      <option value="Planeado">Planeado</option>
+      <option value="Em andamento">Em andamento</option>
+      <option value="Em espera">Em espera</option>
+      <option value="Concluído">Concluído</option>
+    </select>
+
+    <div id="projectList">A carregar projetos...</div>
+  </section>
+
+</main>
+
+<footer>
+  JALLOH EMPIRE DIGITAL © 2026
+  <p>PROJECT CONTROL — Protótipo em desenvolvimento</p>
+</footer>
+
+<script>
+"use strict";
+
+const PROJECT_KEY = "jalloh_projects_v1";
+
+const projectForm = document.getElementById("projectForm");
+const projectList = document.getElementById("projectList");
+const projectFilter = document.getElementById("projectFilter");
+
+function getProjects() {
+  try {
+    const data = JSON.parse(localStorage.getItem(PROJECT_KEY) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Erro ao ler projetos:", error);
+    return [];
+  }
+}
+
+function saveProjects(projects) {
+  localStorage.setItem(PROJECT_KEY, JSON.stringify(projects));
+}
+
+function updateProjectSummary(projects) {
+  document.getElementById("totalProjects").textContent = projects.length;
+
+  document.getElementById("activeProjects").textContent =
+    projects.filter(p => p.status === "Em andamento").length;
+
+  document.getElementById("completedProjects").textContent =
+    projects.filter(p => p.status === "Concluído").length;
+
+  document.getElementById("pendingProjects").textContent =
+    projects.filter(p => p.status === "Em espera").length;
+}
+
+function createText(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text || "";
+  if (className) element.className = className;
+  return element;
+}
+
+function showProjects() {
+  const projects = getProjects();
+  const filter = projectFilter.value;
+
+  updateProjectSummary(projects);
+  projectList.replaceChildren();
+
+  const visibleProjects = projects.filter(project =>
+    filter === "Todos" || project.status === filter
+  );
+
+  if (visibleProjects.length === 0) {
+    projectList.textContent = "Ainda não existem projetos nesta categoria.";
+    return;
+  }
+
+  visibleProjects.forEach(project => {
+    const card = document.createElement("article");
+    card.className = "project-card";
+
+    card.appendChild(createText("h3", project.name));
+
+    if (project.description) {
+      card.appendChild(createText("p", project.description));
+    }
+
+    card.appendChild(createText(
+      "p",
+      "Responsável: " + (project.responsible || "Não definido"),
+      "project-meta"
+    ));
+
+    card.appendChild(createText(
+      "p",
+      "Prioridade: " + project.priority,
+      "project-meta"
+    ));
+
+    card.appendChild(createText(
+      "p",
+      "Prazo: " + (project.deadline || "Não definido"),
+      "project-meta"
+    ));
+
+    card.appendChild(createText(
+      "p",
+      "Estado: " + project.status,
+      "project-meta"
+    ));
+
+    const progressLabel = createText(
+      "p",
+      "Progresso: " + (project.progress || 0) + "%"
+    );
+    card.appendChild(progressLabel);
+
+    const progressBar = document.createElement("div");
+    progressBar.className = "project-progress";
+
+    const progressFill = document.createElement("div");
+    progressFill.style.width = (project.progress || 0) + "%";
+
+    progressBar.appendChild(progressFill);
+    card.appendChild(progressBar);
+
+    const statusLabel = createText("label", "Alterar estado");
+    const statusSelect = document.createElement("select");
+
+    ["Planeado", "Em andamento", "Em espera", "Concluído"].forEach(status => {
+      const option = document.createElement("option");
+      option.value = status;
+      option.textContent = status;
+      statusSelect.appendChild(option);
+    });
+
+    statusSelect.value = project.status;
+    statusSelect.addEventListener("change", () => {
+      updateProject(project.id, { status: statusSelect.value });
+    });
+
+    statusLabel.appendChild(statusSelect);
+    card.appendChild(statusLabel);
+
+    const progressInput = document.createElement("input");
+    progressInput.type = "range";
+    progressInput.min = "0";
+    progressInput.max = "100";
+    progressInput.step = "5";
+    progressInput.value = project.progress || 0;
+    progressInput.setAttribute("aria-label", "Progresso do projeto");
+
+    progressInput.addEventListener("change", () => {
+      updateProject(project.id, {
+        progress: Number(progressInput.value)
+      });
+    });
+
+    card.appendChild(progressInput);
+
+    const editButton = createText("button", "Editar dados");
+    editButton.type = "button";
+    editButton.addEventListener("click", () => editProject(project.id));
+    card.appendChild(editButton);
+
+    const deleteButton = createText("button", "Eliminar");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.addEventListener("click", () => deleteProject(project.id));
+    card.appendChild(deleteButton);
+
+    projectList.appendChild(card);
+  });
+}
+
+function updateProject(id, changes) {
+  const projects = getProjects();
+  const updated = projects.map(project =>
+    String(project.id) === String(id)
+      ? { ...project, ...changes }
+      : project
+  );
+
+  saveProjects(updated);
+  showProjects();
+}
+
+function editProject(id) {
+  const projects = getProjects();
+  const project = projects.find(p => String(p.id) === String(id));
+
+  if (!project) return;
+
+  const name = prompt("Nome do projeto:", project.name);
+  if (name === null) return;
+
+  if (!name.trim()) {
+    alert("O nome do projeto é obrigatório.");
+    return;
+  }
+
+  const description = prompt("Descrição:", project.description || "");
+  if (description === null) return;
+
+  const responsible = prompt("Responsável:", project.responsible || "");
+  if (responsible === null) return;
+
+  const updated = projects.map(p =>
+    String(p.id) === String(id)
+      ? {
+          ...p,
+          name: name.trim(),
+          description: description.trim(),
+          responsible: responsible.trim()
+        }
+      : p
+  );
+
+  saveProjects(updated);
+  showProjects();
+}
+
+function deleteProject(id) {
+  if (!confirm("Tens a certeza de que queres eliminar este projeto?")) {
+    return;
+  }
+
+  const projects = getProjects().filter(
+    project => String(project.id) !== String(id)
+  );
+
+  saveProjects(projects);
+  showProjects();
+}
+
+projectForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = document.getElementById("projectName").value.trim();
+
+  if (!name) {
+    alert("Indica o nome do projeto.");
+    return;
+  }
+
+  const project = {
+    id: Date.now(),
+    name: name,
+    description: document.getElementById("projectDescription").value.trim(),
+    responsible: document.getElementById("projectResponsible").value.trim(),
+    priority: document.getElementById("projectPriority").value,
+    deadline: document.getElementById("projectDeadline").value,
+    status: "Planeado",
+    progress: 0,
+    createdAt: new Date().toISOString()
+  };
+
+  const projects = getProjects();
+  projects.push(project);
+
+  try {
+    saveProjects(projects);
+    projectForm.reset();
+    showProjects();
+    alert("Projeto registado com sucesso.");
+  } catch (error) {
+    alert("Não foi possível guardar o projeto neste navegador.");
+    console.error(error);
+  }
+});
+
+projectFilter.addEventListener("change", showProjects);
+
+showProjects();
+</script>
+
+</body>
+</html>
