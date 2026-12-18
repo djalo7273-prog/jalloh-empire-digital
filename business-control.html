@@ -123,7 +123,38 @@ function writeData(key, data) {
 }
 
 // EMPRESAS E CLIENTES
+// AUTENTICAÇÃO SUPABASE
 
+const loginButton = document.getElementById("loginButton");
+const loginStatus = document.getElementById("loginStatus");
+
+loginButton.addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!window.jallohSupabase) {
+    loginStatus.textContent = "A ligação ainda está a carregar. Atualiza a página.";
+    return;
+  }
+
+  loginButton.disabled = true;
+  loginStatus.textContent = "A verificar acesso...";
+
+  const { error } = await window.jallohSupabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  loginButton.disabled = false;
+
+  if (error) {
+    loginStatus.textContent = "Falha no acesso. Verifica os dados.";
+    return;
+  }
+
+  loginStatus.textContent = "Sessão iniciada com sucesso!";
+  document.getElementById("loginPanel").hidden = true;
+});
 const businessForm = document.getElementById("businessForm");
 const recordList = document.getElementById("recordList");
 const recordCount = document.getElementById("recordCount");
