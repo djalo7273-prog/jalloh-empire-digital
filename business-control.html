@@ -194,8 +194,25 @@ const recordList = document.getElementById("recordList");
 const recordCount = document.getElementById("recordCount");
 const businessStatus = document.getElementById("businessStatus");
 
-function showBusinesses() {
-  const records = readData(BUSINESS_KEY);
+async function showBusinesses() {
+  const db = window.jallohSupabase;
+
+  recordList.textContent = "A carregar registos...";
+
+  if (!db) {
+    businessStatus.textContent = "Ligação ao Supabase indisponível.";
+    return;
+  }
+
+  const { data: records, error } = await db
+    .from("business_records")
+    .select("*");
+
+  if (error) {
+    businessStatus.textContent = "Erro ao carregar: " + error.message;
+    return;
+  }
+
   recordList.replaceChildren();
   recordCount.textContent = "Total: " + records.length;
 
@@ -223,20 +240,7 @@ function showBusinesses() {
       item.appendChild(p);
     });
 
-    const remove = document.createElement("button");
-    remove.className = "delete";
-    remove.textContent = "Eliminar registo";
-
-    remove.addEventListener("click", () => {
-      if (!confirm("Eliminar este registo?")) return;
-      writeData(
-        BUSINESS_KEY,
-        readData(BUSINESS_KEY).filter(r => r.id !== record.id)
-      );
-      showBusinesses();
-    });
-
-    item.appendChild(remove);
+    item.appendChild(document.createElement("hr"));
     recordList.appendChild(item);
   });
 }
