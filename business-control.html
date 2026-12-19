@@ -187,7 +187,8 @@ loginButton.addEventListener("click", async () => {
   }
 
   loginStatus.textContent = "Sessão iniciada com sucesso!";
-  document.getElementById("loginPanel").hidden = true;
+  businessStatus.textContent = "";
+showBusinesses();
 });
 const businessForm = document.getElementById("businessForm");
 const recordList = document.getElementById("recordList");
