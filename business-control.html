@@ -25,6 +25,8 @@ button{padding:13px;margin-top:14px;width:100%;border:0;border-radius:8px;backgr
   <label for="loginPassword">Palavra-passe</label>
   <input id="loginPassword" type="password" required>
   <button id="loginButton" type="button">ENTRAR</button>
+  <button id="resetRequestButton" type="button">ESQUECI A PALAVRA-PASSE</button>
+<p id="resetRequestStatus" class="status" role="status"></p>
   <p id="loginStatus" class="status"></p>
 </section>
 <header>
@@ -127,7 +129,39 @@ function writeData(key, data) {
 
 const loginButton = document.getElementById("loginButton");
 const loginStatus = document.getElementById("loginStatus");
+const resetRequestButton = document.getElementById("resetRequestButton");
+const resetRequestStatus = document.getElementById("resetRequestStatus");
 
+resetRequestButton.addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+
+  if (!email) {
+    resetRequestStatus.textContent = "Introduz primeiro o teu e-mail.";
+    return;
+  }
+
+  if (!window.jallohSupabase) {
+    resetRequestStatus.textContent = "A ligação ainda está a carregar. Atualiza a página.";
+    return;
+  }
+
+  resetRequestButton.disabled = true;
+  resetRequestStatus.textContent = "A enviar pedido...";
+
+  try {
+    const { error } = await window.jallohSupabase.auth.resetPasswordForEmail(email, {
+      redirectTo: "https://djalo7273-prog.github.io/jalloh-empire-digital/reset-password.html"
+    });
+
+    resetRequestStatus.textContent = error
+      ? "Erro: " + error.message
+      : "Pedido enviado. Verifica o teu e-mail.";
+  } catch (error) {
+    resetRequestStatus.textContent = "Erro ao enviar: " + error.message;
+  } finally {
+    resetRequestButton.disabled = false;
+  }
+});
 loginButton.addEventListener("click", async () => {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
