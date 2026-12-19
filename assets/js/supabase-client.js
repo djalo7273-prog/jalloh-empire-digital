@@ -1,5 +1,5 @@
 "use strict";
-
+document.getElementById("diagnostico").textContent = "JavaScript carregado!";
 (function () {
   const SUPABASE_URL =
     "https://umulnresxgbhgsayptto.supabase.co";
