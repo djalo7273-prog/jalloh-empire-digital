@@ -241,11 +241,19 @@ function showBusinesses() {
   });
 }
 
-businessForm.addEventListener("submit", event => {
+businessForm.addEventListener("submit", async event => {
   event.preventDefault();
 
+  const db = window.jallohSupabase;
+
+  if (!db) {
+    businessStatus.textContent = "Ligação ao Supabase indisponível.";
+    return;
+  }
+
+  businessStatus.textContent = "A guardar no Supabase...";
+
   const record = {
-    id: Date.now().toString(),
     type: document.getElementById("type").value,
     name: document.getElementById("name").value.trim(),
     responsible: document.getElementById("responsible").value.trim(),
@@ -255,15 +263,25 @@ businessForm.addEventListener("submit", event => {
   };
 
   try {
-    const records = readData(BUSINESS_KEY);
-    records.push(record);
-    writeData(BUSINESS_KEY, records);
+    const { data: sessionData } = await db.auth.getSession();
+
+    if (!sessionData.session) {
+      businessStatus.textContent = "Inicia sessão antes de guardar.";
+      return;
+    }
+
+    const { error } = await db
+      .from("business_records")
+      .insert(record);
+
+    if (error) throw error;
+
     businessForm.reset();
-    businessStatus.textContent = "Registo guardado com sucesso!";
+    businessStatus.textContent = "Registo guardado no Supabase!";
     showBusinesses();
+
   } catch (error) {
-    businessStatus.textContent = "Erro ao guardar registo.";
-    console.error(error);
+    businessStatus.textContent = "Erro: " + error.message;
   }
 });
 
