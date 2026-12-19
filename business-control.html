@@ -165,19 +165,38 @@ resetRequestButton.addEventListener("click", async () => {
 loginButton.addEventListener("click", async () => {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
+  const db = window.jallohSupabase;
 
-  if (!window.jallohSupabase) {
-    loginStatus.textContent = "A ligação ainda está a carregar. Atualiza a página.";
+  if (!db) {
+    loginStatus.textContent = "Supabase ainda não está disponível. Atualiza a página.";
     return;
   }
 
   loginButton.disabled = true;
   loginStatus.textContent = "A verificar acesso...";
 
-  const { error } = await window.jallohSupabase.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      loginStatus.textContent = "Erro: " + error.message;
+      return;
+    }
+
+    loginStatus.textContent = "Sessão iniciada com sucesso!";
+    document.getElementById("loginPanel").hidden = true;
+    businessStatus.textContent = "";
+    await showBusinesses();
+
+  } catch (error) {
+    loginStatus.textContent = "Erro de ligação: " + error.message;
+  } finally {
+    loginButton.disabled = false;
+  }
+});
 
   loginButton.disabled = false;
 
