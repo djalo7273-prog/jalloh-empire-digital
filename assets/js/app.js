@@ -13,6 +13,7 @@ const moduleLinks = {
   "REPORTS CONTROL": "reports-control.html",
   "PROJECT CONTROL": "project-control.html",
   "ADMIN CONTROL": "admin-control.html",
+  "EXECUTIVE PANEL": "executive-panel.html",
 "BACKUP CONTROL": "backup-control.html"
 };
 
