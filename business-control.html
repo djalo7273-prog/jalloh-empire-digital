@@ -488,11 +488,16 @@ salesForm.addEventListener("submit", event => {
 
 // INICIALIZAÇÃO
 
-showBusinesses();
+if (window.jallohSupabase) {
+  showBusinesses();
+} else {
+  window.addEventListener(
+    "jalloh-supabase-ready",
+    showBusinesses,
+    { once: true }
+  );
+}
+
 showSales();
 loadStockProducts();
 updatePreview();
-
-</script>
-</body>
-</html>
