@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -23,6 +24,7 @@ h2{font-size:21px}
 .module h3{color:#65baff;margin-top:0}
 .module p{font-size:13px;color:#a9bdd5;line-height:1.5}
 .status{color:#f5c76b;font-size:12px}
+#connectionStatus{padding:12px;background:#0d2039;border-radius:9px;color:#f5c76b;font-size:13px}
 footer{text-align:center;padding:25px;color:#829bb7;font-size:12px}
 </style>
 </head>
@@ -31,15 +33,30 @@ footer{text-align:center;padding:25px;color:#829bb7;font-size:12px}
 <h1>JALLOH EMPIRE</h1>
 <p>GLOBAL DIGITAL & AI PLATFORM</p>
 </header>
+
 <main>
 <h2>Painel Executivo</h2>
 <p class="subtitle">Centro de comando estratégico da empresa.</p>
 
+<p id="connectionStatus">A verificar ligação...</p>
+
 <div class="grid">
-<div class="card"><span>EMPRESAS</span><strong>0</strong></div>
-<div class="card"><span>VENDAS</span><strong>0 FCFA</strong></div>
-<div class="card"><span>PROJETOS</span><strong>0</strong></div>
-<div class="card"><span>OPERAÇÕES</span><strong>0</strong></div>
+<div class="card">
+<span>EMPRESAS REGISTADAS</span>
+<strong id="companiesCount">—</strong>
+</div>
+<div class="card">
+<span>TOTAL DE VENDAS</span>
+<strong id="salesTotal">—</strong>
+</div>
+<div class="card">
+<span>PROJETOS</span>
+<strong>—</strong>
+</div>
+<div class="card">
+<span>OPERAÇÕES</span>
+<strong>—</strong>
+</div>
 </div>
 
 <h2>Centro de Gestão</h2>
@@ -47,38 +64,104 @@ footer{text-align:center;padding:25px;color:#829bb7;font-size:12px}
 <section class="module">
 <h3>AI CONTROL</h3>
 <p>Inteligência artificial e análise empresarial.</p>
-<p class="status">Módulo em desenvolvimento</p>
+<p class="status">Em desenvolvimento</p>
 </section>
 <section class="module">
 <h3>BUSINESS CONTROL</h3>
 <p>Empresas, clientes e operações comerciais.</p>
-<p class="status">Módulo em desenvolvimento</p>
+<p class="status">Em desenvolvimento</p>
 </section>
 <section class="module">
 <h3>FINANCIAL CONTROL</h3>
 <p>Receitas, despesas e controlo financeiro.</p>
-<p class="status">Módulo em desenvolvimento</p>
+<p class="status">Em desenvolvimento</p>
 </section>
 <section class="module">
 <h3>STOCK CONTROL</h3>
 <p>Produtos, inventário e movimentos.</p>
-<p class="status">Módulo em desenvolvimento</p>
+<p class="status">Em desenvolvimento</p>
 </section>
 <section class="module">
 <h3>PROJECT CONTROL</h3>
 <p>Projetos, tarefas e acompanhamento.</p>
-<p class="status">Módulo em desenvolvimento</p>
+<p class="status">Em desenvolvimento</p>
 </section>
 <section class="module">
 <h3>REPORTS CONTROL</h3>
 <p>Indicadores, estatísticas e relatórios.</p>
-<p class="status">Módulo em desenvolvimento</p>
+<p class="status">Em desenvolvimento</p>
 </section>
 </div>
 </main>
+
 <footer>
 JALLOH EMPIRE DIGITAL © 2026<br>
-Painel Executivo — Versão inicial
+Painel Executivo
 </footer>
+
+<script src="assets/js/supabase-client.js"></script>
+<script>
+const statusBox = document.getElementById("connectionStatus");
+
+function waitForSupabase() {
+  if (window.jallohSupabase) {
+    loadDashboard();
+    return;
+  }
+
+  window.addEventListener("jalloh-supabase-ready", loadDashboard, {once:true});
+}
+
+async function loadDashboard() {
+  const db = window.jallohSupabase;
+
+  if (!db) {
+    statusBox.textContent = "Não foi possível ligar ao Supabase.";
+    return;
+  }
+
+  statusBox.textContent = "A verificar sessão...";
+
+  const {data: sessionData, error: sessionError} =
+    await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    statusBox.textContent =
+      "Inicia sessão para consultar os indicadores empresariais.";
+    return;
+  }
+
+  statusBox.textContent = "A carregar indicadores...";
+
+  const companies = await db
+    .from("business_records")
+    .select("id", {count:"exact", head:true});
+
+  const sales = await db
+    .from("sales_records")
+    .select("total");
+
+  if (companies.error || sales.error) {
+    statusBox.textContent =
+      "Erro ao consultar dados. Verifica as permissões e as tabelas.";
+    return;
+  }
+
+  const totalSales = (sales.data || []).reduce(
+    (sum, item) => sum + Number(item.total || 0), 0
+  );
+
+  document.getElementById("companiesCount").textContent =
+    companies.count ?? 0;
+
+  document.getElementById("salesTotal").textContent =
+    totalSales.toLocaleString("pt-PT") + " FCFA";
+
+  statusBox.textContent =
+    "Ligação ativa. Indicadores atualizados com dados do Supabase.";
+}
+
+waitForSupabase();
+</script>
 </body>
 </html>
