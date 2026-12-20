@@ -425,6 +425,67 @@ item.appendChild(document.createElement("hr"));
 }
 
 
+async function showActivityLog() {
+  const db = window.jallohSupabase;
+  const activityList = document.getElementById("activityList");
+  const activityCount = document.getElementById("activityCount");
+
+  if (!db || !activityList || !activityCount) return;
+
+  activityCount.textContent = "A carregar atividades...";
+
+  const { data, error } = await db
+    .from("business_activity_log")
+    .select("*")
+    .order("occurred_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    activityCount.textContent = "Erro ao carregar histórico: " + error.message;
+    return;
+  }
+
+  activityList.replaceChildren();
+  activityCount.textContent = "Atividades registadas: " + data.length;
+
+  if (!data.length) {
+    activityList.textContent = "Ainda não existem atividades.";
+    return;
+  }
+
+  data.forEach(entry => {
+    const item = document.createElement("article");
+    item.className = "record";
+
+    const title = document.createElement("h3");
+    const labels = {
+      INSERT: "CRIOU",
+      UPDATE: "EDITOU",
+      DELETE: "ELIMINOU"
+    };
+
+    title.textContent =
+      (labels[entry.action] || entry.action) + " — " + entry.record_name;
+
+    item.appendChild(title);
+
+    const details = document.createElement("p");
+    details.textContent =
+      entry.record_type +
+      (entry.previous_name && entry.previous_name !== entry.record_name
+        ? " | Nome anterior: " + entry.previous_name
+        : "");
+
+    item.appendChild(details);
+
+    const date = document.createElement("p");
+    date.textContent = new Date(entry.occurred_at).toLocaleString("pt-PT");
+
+    item.appendChild(date);
+    activityList.appendChild(item);
+  });
+}
+
 businessForm.addEventListener("submit", async event => {
   event.preventDefault();
 
