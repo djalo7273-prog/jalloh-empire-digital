@@ -731,10 +731,14 @@ salesForm.addEventListener("submit", event => {
 
 if (window.jallohSupabase) {
   showBusinesses();
+  showActivityLog();
 } else {
   window.addEventListener(
     "jalloh-supabase-ready",
-    showBusinesses,
+    () => {
+      showBusinesses();
+      showActivityLog();
+    },
     { once: true }
   );
 }
