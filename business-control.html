@@ -207,6 +207,7 @@ const recordList = document.getElementById("recordList");
 const recordCount = document.getElementById("recordCount");
 const businessStatus = document.getElementById("businessStatus");
 
+
 async function showBusinesses() {
   const db = window.jallohSupabase;
 
@@ -219,7 +220,8 @@ async function showBusinesses() {
 
   const { data: records, error } = await db
     .from("business_records")
-    .select("*");
+    .select("*")
+    .order("created_at", { ascending: false });
 
   if (error) {
     businessStatus.textContent = "Erro ao carregar: " + error.message;
@@ -253,10 +255,138 @@ async function showBusinesses() {
       item.appendChild(p);
     });
 
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "EDITAR REGISTO";
+    item.appendChild(editButton);
+
+    editButton.addEventListener("click", () => {
+      const editForm = document.createElement("form");
+      editForm.className = "form-box";
+
+      const fields = [
+        { label: "Tipo", name: "type", value: record.type },
+        { label: "Nome", name: "name", value: record.name },
+        { label: "Responsável", name: "responsible", value: record.responsible || "" },
+        { label: "Telefone", name: "phone", value: record.phone || "" },
+        { label: "E-mail", name: "email", value: record.email || "" },
+        { label: "Localização", name: "location", value: record.location || "" }
+      ];
+
+      fields.forEach(field => {
+        const label = document.createElement("label");
+        label.textContent = field.label;
+
+        let input;
+
+        if (field.name === "type") {
+          input = document.createElement("select");
+
+          ["Empresa", "Cliente"].forEach(optionValue => {
+            const option = document.createElement("option");
+            option.value = optionValue;
+            option.textContent = optionValue;
+            input.appendChild(option);
+          });
+        } else {
+          input = document.createElement("input");
+          input.type = field.name === "email"
+            ? "email"
+            : field.name === "phone" ? "tel" : "text";
+        }
+
+        input.name = field.name;
+        input.value = field.value;
+
+        if (field.name === "name") {
+          input.required = true;
+          input.maxLength = 100;
+        }
+
+        editForm.appendChild(label);
+        editForm.appendChild(input);
+      });
+
+      const saveButton = document.createElement("button");
+      saveButton.type = "submit";
+      saveButton.textContent = "GUARDAR ALTERAÇÕES";
+
+      const cancelButton = document.createElement("button");
+      cancelButton.type = "button";
+      cancelButton.textContent = "CANCELAR";
+      cancelButton.style.background = "#34506d";
+      cancelButton.style.color = "white";
+
+      const status = document.createElement("p");
+      status.className = "status";
+
+      editForm.appendChild(saveButton);
+      editForm.appendChild(cancelButton);
+      editForm.appendChild(status);
+
+      item.appendChild(editForm);
+      editButton.disabled = true;
+
+      cancelButton.addEventListener("click", () => {
+        editForm.remove();
+        editButton.disabled = false;
+      });
+
+      editForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const updatedRecord = {
+          type: editForm.elements.type.value,
+          name: editForm.elements.name.value.trim(),
+          responsible: editForm.elements.responsible.value.trim(),
+          phone: editForm.elements.phone.value.trim(),
+          email: editForm.elements.email.value.trim(),
+          location: editForm.elements.location.value.trim()
+        };
+
+        if (!updatedRecord.name) {
+          status.textContent = "O nome é obrigatório.";
+          return;
+        }
+
+        saveButton.disabled = true;
+        status.textContent = "A guardar alterações...";
+
+        try {
+          const { data, error } = await db
+            .from("business_records")
+            .update(updatedRecord)
+            .eq("id", record.id)
+            .select()
+            .single();
+
+          if (error) {
+            status.textContent = "Erro ao atualizar: " + error.message;
+            saveButton.disabled = false;
+            return;
+          }
+
+          if (!data) {
+            status.textContent = "Não foi possível confirmar a atualização.";
+            saveButton.disabled = false;
+            return;
+          }
+
+          businessStatus.textContent = "Registo atualizado com sucesso!";
+          await showBusinesses();
+
+        } catch (error) {
+          status.textContent = "Erro: " + error.message;
+          saveButton.disabled = false;
+        }
+      });
+    });
+
     item.appendChild(document.createElement("hr"));
     recordList.appendChild(item);
   });
 }
+
 
 businessForm.addEventListener("submit", async event => {
   event.preventDefault();
