@@ -165,8 +165,7 @@ resetRequestButton.addEventListener("click", async () => {
   }
 });
 loginButton.addEventListener("click", async () => {
-  loginStatus.textContent = "Botão ENTRAR foi clicado.";
-  return;
+  
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
   const db = window.jallohSupabase;
