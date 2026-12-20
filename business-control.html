@@ -197,7 +197,7 @@ loginButton.addEventListener("click", async () => {
     document.getElementById("loginPanel").hidden = true;
     businessStatus.textContent = "";
     await showBusinesses();
-
+await showActivityLog();
   } catch (error) {
     loginStatus.textContent = "Erro de ligação: " + error.message;
   } finally {
