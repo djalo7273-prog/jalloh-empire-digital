@@ -523,7 +523,8 @@ businessForm.addEventListener("submit", async event => {
 
     businessForm.reset();
     businessStatus.textContent = "Registo guardado no Supabase!";
-    showBusinesses();
+    await showBusinesses();
+await showActivityLog();
 
   } catch (error) {
     businessStatus.textContent = "Erro: " + error.message;
