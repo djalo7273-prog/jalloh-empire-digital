@@ -378,7 +378,7 @@ async function showBusinesses() {
 
           businessStatus.textContent = "Registo atualizado com sucesso!";
           await showBusinesses();
-
+await showActivityLog();
         } catch (error) {
           status.textContent = "Erro: " + error.message;
           saveButton.disabled = false;
