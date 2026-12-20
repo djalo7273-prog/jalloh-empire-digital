@@ -381,6 +381,39 @@ async function showBusinesses() {
         }
       });
     });
+    const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "ELIMINAR REGISTO";
+deleteButton.style.background = "#b42318";
+deleteButton.style.color = "white";
+
+deleteButton.addEventListener("click", async () => {
+  const confirmed = confirm(
+    "Tens a certeza de que desejas eliminar: " + record.name + "?"
+  );
+
+  if (!confirmed) return;
+
+  deleteButton.disabled = true;
+  deleteButton.textContent = "A eliminar...";
+
+  const { error } = await db
+    .from("business_records")
+    .delete()
+    .eq("id", record.id);
+
+  if (error) {
+    businessStatus.textContent = "Erro ao eliminar: " + error.message;
+    deleteButton.disabled = false;
+    deleteButton.textContent = "ELIMINAR REGISTO";
+    return;
+  }
+
+  businessStatus.textContent = "Registo eliminado com sucesso!";
+  await showBusinesses();
+});
+
+item.appendChild(deleteButton);
 item.appendChild(document.createElement("hr"));
     item.appendChild(document.createElement("hr"));
     recordList.appendChild(item);
