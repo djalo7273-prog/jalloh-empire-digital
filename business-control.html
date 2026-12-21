@@ -445,9 +445,17 @@ async function showActivityLog() {
 
   activityCount.textContent = "A carregar atividades...";
 
-  const { data, error } = await db
+  const filter = document.getElementById("activityFilter").value;
+
+  let query = db
     .from("business_activity_log")
-    .select("*")
+    .select("*");
+
+  if (filter !== "ALL") {
+    query = query.eq("action", filter);
+  }
+
+  const { data, error } = await query
     .order("occurred_at", { ascending: false })
     .limit(50);
 
