@@ -471,7 +471,12 @@ const searchTerm = document.getElementById("activitySearch").value.trim().toLowe
     activityCount.textContent = "Erro ao carregar histórico: " + error.message;
     return;
   }
+const filteredData = data.filter(entry => {
+  const name = (entry.record_name || "").toLowerCase();
+  const previousName = (entry.previous_name || "").toLowerCase();
 
+  return name.includes(searchTerm) || previousName.includes(searchTerm);
+});
   activityList.replaceChildren();
   activityCount.textContent = "Atividades registadas: " + data.length;
 
