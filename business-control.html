@@ -522,6 +522,9 @@ if (!filteredData.length) {
 document.getElementById("activityFilter").addEventListener("change", () => {
   showActivityLog();
 });
+  document.getElementById("activitySearch").addEventListener("input", () => {
+  showActivityLog();
+});
 businessForm.addEventListener("submit", async event => {
   event.preventDefault();
 
