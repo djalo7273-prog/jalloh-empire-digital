@@ -157,7 +157,8 @@ async function loadDashboard() {
 
   document.getElementById("companiesCount").textContent =
     companies.count ?? 0;
-
+  document.getElementById("projectsCount").textContent =
+    projects.count ?? 0;
   document.getElementById("salesTotal").textContent =
     totalSales.toLocaleString("pt-PT") + " FCFA";
 
