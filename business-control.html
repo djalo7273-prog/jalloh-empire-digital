@@ -80,6 +80,14 @@ button{padding:13px;margin-top:14px;width:100%;border:0;border-radius:8px;backgr
     <option value="DELETE">Eliminações</option>
   </select>
 </div>
+ <div class="form-box">
+  <label for="activitySearch">Pesquisar por nome</label>
+  <input
+    type="search"
+    id="activitySearch"
+    placeholder="Escreve o nome da empresa..."
+  >
+</div> 
   <div id="activityList"></div>
 </section>
 <h2>Registo de vendas</h2>
@@ -440,7 +448,7 @@ async function showActivityLog() {
   const db = window.jallohSupabase;
   const activityList = document.getElementById("activityList");
   const activityCount = document.getElementById("activityCount");
-
+const searchTerm = document.getElementById("activitySearch").value.trim().toLowerCase();
   if (!db || !activityList || !activityCount) return;
 
   activityCount.textContent = "A carregar atividades...";
