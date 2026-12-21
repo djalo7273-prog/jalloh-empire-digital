@@ -504,7 +504,9 @@ async function showActivityLog() {
     activityList.appendChild(item);
   });
 }
-
+document.getElementById("activityFilter").addEventListener("change", () => {
+  showActivityLog();
+});
 businessForm.addEventListener("submit", async event => {
   event.preventDefault();
 
