@@ -478,7 +478,7 @@ const filteredData = data.filter(entry => {
   return name.includes(searchTerm) || previousName.includes(searchTerm);
 });
   activityCount.textContent = "Atividades encontradas: " + filteredData.length;
-  activityCount.textContent = "Atividades registadas: " + data.length;
+  
 
   if (!data.length) {
     activityList.textContent = "Ainda não existem atividades.";
