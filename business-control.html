@@ -480,8 +480,10 @@ const filteredData = data.filter(entry => {
   activityCount.textContent = "Atividades encontradas: " + filteredData.length;
   
 
-  if (!data.length) {
-    activityList.textContent = "Ainda não existem atividades.";
+  activityList.replaceChildren();
+
+if (!filteredData.length) {
+    activityList.textContent = "Nenhuma atividade encontrada.";
     return;
   }
 
