@@ -139,9 +139,8 @@ async function loadDashboard() {
   const projects = await db
     .from("projects")
     .select("id", {count:"exact", head:true});
-    const projects = await db
-    .from("projects")
-    .select("id", {count:"exact", head:true});const sales = await db
+
+  const sales = await db
     .from("sales_records")
     .select("total");
 
