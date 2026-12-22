@@ -145,15 +145,27 @@ async function loadDashboard() {
     .select("id", {count:"exact", head:true});
 
       statusBox.textContent = "A consultar vendas...";
-  const sales = await db
+    const salesRequest = db
     .from("sales_records")
     .select("total")
     .limit(500);
 
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error("Tempo limite: 15 segundos")), 15000)
+  );
+
+  let sales;
+
+  try {
+    sales = await Promise.race([salesRequest, timeout]);
+  } catch (error) {
+    console.error("ERRO VENDAS:", error);
+    statusBox.textContent = "Erro nas vendas: " + error.message;
+    return;
+  }
+
   if (sales.error) {
-    console.error("ERRO VENDAS:", sales.error);
-    statusBox.textContent =
-      "Erro nas vendas: " + sales.error.message;
+    statusBox.textContent = "Erro nas vendas: " + sales.error.message;
     return;
   }
   
