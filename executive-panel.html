@@ -104,6 +104,7 @@ Painel Executivo
 const statusBox = document.getElementById("connectionStatus");
 
 function waitForSupabase() {
+  console.log("PAINEL EXECUTIVO: a verificar Supabase...");
   if (window.jallohSupabase) {
     loadDashboard();
     return;
