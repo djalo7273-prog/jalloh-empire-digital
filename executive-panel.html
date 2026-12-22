@@ -143,15 +143,12 @@ async function loadDashboard() {
     .from("projects")
     .select("id", {count:"exact", head:true});
 
-  statusBox.textContent = "A consultar vendas...";
+    statusBox.textContent = "A consultar vendas...";
 
   const sales = await db
     .from("sales_records")
-    .select("total"); 
-
-  const sales = await db
-    .from("sales_records")
-    .select("total");
+    .select("total")
+    .limit(500);
   if (companies.error || projects.error || sales.error) {
     statusBox.textContent =
       "Erro ao consultar dados. Verifica as permissões e as tabelas.";
