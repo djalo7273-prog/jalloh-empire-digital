@@ -150,9 +150,9 @@ async function loadDashboard() {
     .from("sales_records")
     .select("total")
     .limit(500);
-  
-
-
+    if (companies.error || projects.error || sales.error) {
+    statusBox.textContent =
+      "Erro ao consultar dados. Verifica as permissões e as tabelas.";
     return;
   }
 
