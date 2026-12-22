@@ -131,19 +131,23 @@ async function loadDashboard() {
     return;
   }
 
-  statusBox.textContent = "A carregar indicadores...";
+    statusBox.textContent = "A consultar empresas...";
 
   const companies = await db
     .from("business_records")
     .select("id", {count:"exact", head:true});
+
+  statusBox.textContent = "A consultar projetos...";
+
   const projects = await db
     .from("projects")
     .select("id", {count:"exact", head:true});
 
+  statusBox.textContent = "A consultar vendas...";
+
   const sales = await db
     .from("sales_records")
     .select("total");
-
   if (companies.error || projects.error || sales.error) {
     statusBox.textContent =
       "Erro ao consultar dados. Verifica as permissões e as tabelas.";
