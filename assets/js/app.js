@@ -4,6 +4,7 @@
 const modules = document.querySelectorAll(".module");
 
 const moduleLinks = {
+  "AI CONTROL": "ai-control.html",
   "BUSINESS CONTROL": "business-control.html",
   "STOCK CONTROL": "stock-control.html",
   "FINANCIAL CONTROL": "financial-control.html",

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06101f">
+  <title>AI CONTROL | JALLOH EMPIRE</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .ai-container{max-width:900px;margin:24px auto;padding:16px}
+    .ai-card{background:#101e32;border:1px solid #34506d;border-radius:12px;padding:18px;margin:16px 0;color:#fff}
+    #chatLog{display:grid;gap:12px;max-height:55vh;overflow:auto}
+    .message{padding:12px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .user-message{background:#183354}
+    .assistant-message{background:#071426}
+    #aiQuestion{width:100%;min-height:110px;box-sizing:border-box;padding:12px;background:#071426;color:white;border:1px solid #34506d;border-radius:8px}
+    #askAi{padding:12px 18px;margin-top:10px;border:0;border-radius:8px;background:#d6ad50;color:#071426;font-weight:bold}
+    #askAi:disabled{opacity:.6}
+    #aiStatus{min-height:1.5em;color:#ffd27a}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>JALLOH EMPIRE</h1>
+    <p>AI CONTROL — ASSISTENTE E ANÁLISE DE NEGÓCIO</p>
+  </header>
+  <main class="ai-container">
+    <section class="ai-card">
+      <h2>Assistente de IA</h2>
+      <p>Faz perguntas ou pede uma análise dos indicadores agregados da conta e deste navegador.</p>
+      <p id="aiStatus" role="status">A verificar sessão...</p>
+      <div id="chatLog" aria-live="polite"></div>
+      <form id="aiForm">
+        <label for="aiQuestion">A tua pergunta</label>
+        <textarea id="aiQuestion" maxlength="4000" required placeholder="Ex.: Analisa os projetos em atraso e sugere prioridades."></textarea>
+        <button id="askAi" type="submit">Enviar pergunta</button>
+      </form>
+    </section>
+    <p><a href="index.html">← Voltar ao painel principal</a></p>
+  </main>
+  <footer>JALLOH EMPIRE DIGITAL © 2026</footer>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script>
+    "use strict";
+
+    const aiStatus = document.getElementById("aiStatus");
+    const aiForm = document.getElementById("aiForm");
+    const aiQuestion = document.getElementById("aiQuestion");
+    const askAi = document.getElementById("askAi");
+    const chatLog = document.getElementById("chatLog");
+    const conversation = [];
+    let authenticated = false;
+
+    function readRows(key) {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return [];
+
+      let rows;
+      try {
+        rows = JSON.parse(raw);
+      } catch {
+        throw new Error("Os dados guardados em " + key + " estão inválidos.");
+      }
+      if (!Array.isArray(rows)) {
+        throw new Error("Os dados guardados em " + key + " têm um formato inválido.");
+      }
+      return rows;
+    }
+
+    function sumFields(rows, names) {
+      return rows.reduce((sum, row) => {
+        for (const name of names) {
+          const value = Number(row?.[name]);
+          if (Number.isFinite(value)) return sum + value;
+        }
+        return sum;
+      }, 0);
+    }
+
+    async function collectMetrics() {
+      const {count, error} = await window.jallohSupabase
+        .from("business_records")
+        .select("id", {count: "exact", head: true});
+      if (error) throw error;
+
+      const projects = readRows("jalloh_projects_v1");
+      const sales = readRows("jalloh_sales_records_v1");
+      const expenses = readRows("jalloh_financial_expenses_v1");
+      const students = readRows("jalloh_academy_students_v1");
+      const payments = readRows("jalloh_academy_payments_v1");
+      const products = readRows("jalloh_stock_records_v1");
+
+      return {
+        companiesCount: count ?? 0,
+        salesTotal: sumFields(sales, ["total", "amount", "value"]),
+        projectsCount: projects.length,
+        ongoingProjects: projects.filter(row => row.status === "Em andamento").length,
+        completedProjects: projects.filter(row => row.status === "Concluído").length,
+        pendingProjects: projects.filter(row => row.status === "Em espera").length,
+        expenseTotal: sumFields(expenses, ["amount", "value", "total"]),
+        studentsCount: students.length,
+        paymentsTotal: sumFields(payments, ["amount", "value", "total"]),
+        productsCount: products.length
+      };
+    }
+
+    function addMessage(text, role) {
+      const message = document.createElement("div");
+      message.className = "message " +
+        (role === "user" ? "user-message" : "assistant-message");
+      message.textContent = text;
+      chatLog.appendChild(message);
+      message.scrollIntoView({block: "nearest"});
+    }
+
+    function whenSupabaseReady() {
+      if (window.jallohSupabase) {
+        initializeAi();
+      } else {
+        window.addEventListener("jalloh-supabase-ready", initializeAi, {once:true});
+        window.setTimeout(() => {
+          if (!window.jallohSupabase) {
+            aiStatus.textContent = "Não foi possível iniciar a ligação ao Supabase.";
+          }
+        }, 10000);
+      }
+    }
+
+    async function initializeAi() {
+      if (!window.jallohSupabase) {
+        aiStatus.textContent = "Não foi possível iniciar a ligação ao Supabase.";
+        return;
+      }
+      const {data, error} = await window.jallohSupabase.auth.getSession();
+      if (error) {
+        aiStatus.textContent = "Erro ao verificar a sessão: " + error.message;
+        return;
+      }
+      authenticated = Boolean(data.session);
+      if (!authenticated) {
+        aiStatus.textContent = "Inicia sessão no Business Control para usar o assistente.";
+        const loginLink = document.createElement("a");
+        loginLink.href = "business-control.html?next=ai-control.html";
+        loginLink.textContent = " Abrir Business Control";
+        aiStatus.appendChild(loginLink);
+        aiForm.hidden = true;
+        return;
+      }
+      aiStatus.textContent = "Sessão ativa. As perguntas enviam apenas indicadores agregados.";
+    }
+
+    aiForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const question = aiQuestion.value.trim();
+      if (!authenticated || !question) return;
+
+      addMessage(question, "user");
+      aiQuestion.value = "";
+      askAi.disabled = true;
+      aiStatus.textContent = "A preparar resposta...";
+
+      try {
+        const {data, error} = await window.jallohSupabase.auth.getSession();
+        if (error) throw error;
+        if (!data.session) {
+          authenticated = false;
+          throw new Error("A sessão expirou. Inicia sessão novamente.");
+        }
+        const response = await fetch(
+          window.JALLOH_SUPABASE_URL + "/functions/v1/ai-assistant",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + data.session.access_token,
+              "apikey": window.JALLOH_SUPABASE_PUBLISHABLE_KEY
+            },
+            body: JSON.stringify({
+              message: question,
+              history: conversation.slice(-10),
+              metrics: await collectMetrics()
+            })
+          }
+        );
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Falha ao contactar o assistente.");
+        }
+        addMessage(result.answer, "assistant");
+        conversation.push(
+          {role: "user", content: question},
+          {role: "assistant", content: result.answer}
+        );
+        if (conversation.length > 10) conversation.splice(0, conversation.length - 10);
+        aiStatus.textContent = "Resposta recebida.";
+      } catch (error) {
+        aiStatus.textContent = "Não foi possível obter resposta: " + error.message;
+      } finally {
+        askAi.disabled = false;
+        aiQuestion.focus();
+      }
+    });
+
+    whenSupabaseReady();
+  </script>
+</body>
+</html>

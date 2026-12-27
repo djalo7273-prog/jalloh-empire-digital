@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#06101f">
   <title>BACKUP CONTROL | JALLOH EMPIRE</title>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/supabase-client.js" defer></script>
+  <script src="assets/js/auth-guard.js" defer></script>
   <style>
     .backup-container {
       max-width: 900px;
@@ -63,7 +65,7 @@
     }
   </style>
 </head>
-<body>
+<body hidden>
 
 <header>
   <h1>JALLOH EMPIRE</h1>
@@ -105,6 +107,20 @@
     >
     <button type="button" id="restoreBackup">
       RESTAURAR BACKUP
+    </button>
+  </section>
+
+  <section class="backup-card">
+    <h2>Transferir dados para o Supabase</h2>
+    <p>
+      Guarda uma cópia dos dados deste navegador na conta Supabase ativa.
+      Para recuperar noutro navegador, inicia sessão e restaura a cópia da nuvem.
+    </p>
+    <button type="button" id="uploadCloudBackup">
+      TRANSFERIR DADOS PARA A NUVEM
+    </button>
+    <button type="button" id="restoreCloudBackup">
+      RESTAURAR DADOS DA NUVEM NESTE NAVEGADOR
     </button>
   </section>
 
@@ -151,6 +167,10 @@ const BACKUP_KEYS = [
 const backupStatus = document.getElementById("backupStatus");
 const backupSummary = document.getElementById("backupSummary");
 const backupFile = document.getElementById("backupFile");
+const CLOUD_KEYS = BACKUP_KEYS.filter(key =>
+  key !== "jalloh_admin_users_v1" &&
+  key !== "jalloh_admin_activities_v1"
+);
 
 function readStoredData(key) {
   const raw = localStorage.getItem(key);
@@ -203,6 +223,118 @@ function refreshBackupStatus() {
     backupSummary.appendChild(line);
   });
 }
+
+function getSupabaseClient() {
+  if (!window.jallohSupabase) {
+    throw new Error("Supabase ainda não está disponível. Atualiza a página.");
+  }
+  return window.jallohSupabase;
+}
+
+async function getSignedInUser() {
+  const db = getSupabaseClient();
+  const {data, error} = await db.auth.getSession();
+  if (error) throw error;
+  if (!data.session) {
+    throw new Error("Inicia sessão no Business Control antes de transferir dados.");
+  }
+  return {db, user: data.session.user};
+}
+
+document.getElementById("uploadCloudBackup")
+  .addEventListener("click", async () => {
+    try {
+      const {db, user} = await getSignedInUser();
+      const records = CLOUD_KEYS
+        .filter(key => localStorage.getItem(key) !== null)
+        .map(key => {
+          const value = readStoredData(key);
+          if (value && value.invalidStoredData) {
+            throw new Error("Dados inválidos encontrados em: " + key);
+          }
+          return {
+            data_key: key,
+            value,
+            updated_by: user.id,
+            updated_at: new Date().toISOString()
+          };
+        });
+
+      if (records.length === 0) {
+        throw new Error("Não há dados locais para transferir.");
+      }
+
+      if (!confirm(
+        "A cópia na nuvem será atualizada com os conjuntos encontrados " +
+        "neste navegador. Já exportaste um backup local?"
+      )) {
+        return;
+      }
+
+      const {error} = await db
+        .from("app_data")
+        .upsert(records, {onConflict: "data_key"});
+      if (error) throw error;
+
+      backupStatus.textContent =
+        "Transferência concluída. Conjuntos guardados na nuvem: " + records.length;
+      backupStatus.className = "backup-status success";
+    } catch (error) {
+      backupStatus.textContent = "Erro na transferência: " + error.message;
+      backupStatus.className = "backup-status warning";
+    }
+  });
+
+document.getElementById("restoreCloudBackup")
+  .addEventListener("click", async () => {
+    try {
+      const {db} = await getSignedInUser();
+      const {data, error} = await db
+        .from("app_data")
+        .select("data_key, value")
+        .in("data_key", CLOUD_KEYS);
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error("Não existem dados transferidos para esta conta.");
+      }
+
+      if (!confirm(
+        "Os conjuntos guardados na nuvem substituirão os mesmos dados " +
+        "neste navegador. Exporta primeiro um backup local."
+      )) {
+        return;
+      }
+
+      const previous = {};
+      data.forEach(record => {
+        if (!CLOUD_KEYS.includes(record.data_key)) {
+          throw new Error("A cópia da nuvem contém uma chave desconhecida.");
+        }
+        JSON.stringify(record.value);
+        previous[record.data_key] = localStorage.getItem(record.data_key);
+      });
+
+      try {
+        data.forEach(record => {
+          localStorage.setItem(record.data_key, JSON.stringify(record.value));
+        });
+      } catch (error) {
+        Object.entries(previous).forEach(([key, value]) => {
+          if (value === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, value);
+        });
+        throw error;
+      }
+
+      backupStatus.textContent =
+        "Dados restaurados neste navegador. Conjuntos: " + data.length;
+      backupStatus.className = "backup-status success";
+      refreshBackupStatus();
+    } catch (error) {
+      backupStatus.textContent = "Erro ao restaurar da nuvem: " + error.message;
+      backupStatus.className = "backup-status warning";
+    }
+  });
 
 function createBackup() {
   const data = {};
