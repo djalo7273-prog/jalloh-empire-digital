@@ -29,12 +29,12 @@ button{padding:13px;margin-top:14px;width:100%;border:0;border-radius:8px;backgr
 <p id="resetRequestStatus" class="status" role="status"></p>
   <p id="loginStatus" class="status"></p>
 </section>
-<header>
+<header hidden>
 <h1>BUSINESS CONTROL</h1>
 <p>JALLOH EMPIRE DIGITAL</p>
 </header>
 
-<main>
+<main hidden>
 <h2>Empresas e clientes</h2>
 
 <form class="form-box" id="businessForm">
@@ -118,7 +118,7 @@ button{padding:13px;margin-top:14px;width:100%;border:0;border-radius:8px;backgr
 </section>
 </main>
 
-<footer>
+<footer hidden>
 <p>JALLOH EMPIRE DIGITAL © 2026</p>
 <p>BUSINESS CONTROL — Protótipo em desenvolvimento</p>
 <p><a href="index.html">Voltar ao painel principal</a></p>
@@ -211,8 +211,30 @@ loginButton.addEventListener("click", async () => {
       return;
     }
 
+    const next = new URLSearchParams(window.location.search).get("next");
+    const allowedNext = new Set([
+      "academy-control.html",
+      "admin-control.html",
+      "backup-control.html",
+      "courses-control.html",
+      "executive-panel.html",
+      "financial-control.html",
+      "ai-control.html",
+      "payments-control.html",
+      "project-control.html",
+      "reports-control.html",
+      "stock-control.html"
+    ]);
+    if (allowedNext.has(next)) {
+      window.location.replace(next);
+      return;
+    }
+
     loginStatus.textContent = "Sessão iniciada com sucesso!";
     document.getElementById("loginPanel").hidden = true;
+    document.querySelector("header").hidden = false;
+    document.querySelector("main").hidden = false;
+    document.querySelector("footer").hidden = false;
     businessStatus.textContent = "";
     await showBusinesses();
 await showActivityLog();
@@ -771,12 +793,14 @@ salesForm.addEventListener("submit", event => {
 // INICIALIZAÇÃO
 
 if (window.jallohSupabase) {
+  revealExistingSession();
   showBusinesses();
   showActivityLog();
 } else {
   window.addEventListener(
     "jalloh-supabase-ready",
     () => {
+      revealExistingSession();
       showBusinesses();
       showActivityLog();
     },
@@ -786,4 +810,18 @@ if (window.jallohSupabase) {
 
 showSales();
 loadStockProducts();
-updatePreview();</script>
+updatePreview();
+
+async function revealExistingSession() {
+  const {data, error} = await window.jallohSupabase.auth.getSession();
+  if (error) {
+    loginStatus.textContent = "Erro ao verificar a sessão: " + error.message;
+    return;
+  }
+  if (!data.session) return;
+
+  document.getElementById("loginPanel").hidden = true;
+  document.querySelector("header").hidden = false;
+  document.querySelector("main").hidden = false;
+  document.querySelector("footer").hidden = false;
+}</script>

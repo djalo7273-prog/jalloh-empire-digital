@@ -27,8 +27,10 @@ h2{font-size:21px}
 #connectionStatus{padding:12px;background:#0d2039;border-radius:9px;color:#f5c76b;font-size:13px}
 footer{text-align:center;padding:25px;color:#829bb7;font-size:12px}
 </style>
+<script src="assets/js/supabase-client.js" defer></script>
+<script src="assets/js/auth-guard.js" defer></script>
 </head>
-<body>
+<body hidden>
 <header>
 <h1>JALLOH EMPIRE</h1>
 <p>GLOBAL DIGITAL & AI PLATFORM</p>
@@ -43,7 +45,7 @@ footer{text-align:center;padding:25px;color:#829bb7;font-size:12px}
 <div class="grid">
 <div class="card">
 <span>EMPRESAS REGISTADAS</span>
-
+<strong id="companiesCount">—</strong>
 </div>
 <div class="card">
 <span>TOTAL DE VENDAS</span>
@@ -64,7 +66,7 @@ footer{text-align:center;padding:25px;color:#829bb7;font-size:12px}
 <section class="module">
 <h3>AI CONTROL</h3>
 <p>Inteligência artificial e análise empresarial.</p>
-<p class="status">Em desenvolvimento</p>
+<p><a href="ai-control.html">Abrir assistente de IA →</a></p>
 </section>
 <section class="module">
 <h3>BUSINESS CONTROL</h3>
@@ -99,9 +101,18 @@ JALLOH EMPIRE DIGITAL © 2026<br>
 Painel Executivo
 </footer>
 
-<script src="assets/js/supabase-client.js?v=3"></script>
 <script>
 const statusBox = document.getElementById("connectionStatus");
+
+function readLocalRows(key) {
+  try {
+    const rows = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(rows) ? rows : [];
+  } catch (error) {
+    console.error("Erro ao ler dados locais:", error);
+    return [];
+  }
+}
 
 function waitForSupabase() {
   console.log("PAINEL EXECUTIVO: a verificar Supabase...");
@@ -138,56 +149,27 @@ async function loadDashboard() {
     .from("business_records")
     .select("id", {count:"exact", head:true});
 
-  statusBox.textContent = "A consultar projetos...";
-
-  const projects = await db
-    .from("projects")
-    .select("id", {count:"exact", head:true});
-
-      statusBox.textContent = "A consultar vendas...";
-    const salesRequest = db
-    .from("sales_records")
-    .select("total")
-    .limit(500);
-
-  const timeout = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error("Tempo limite: 15 segundos")), 15000)
-  );
-
-  let sales;
-
-  try {
-    sales = await Promise.race([salesRequest, timeout]);
-  } catch (error) {
-    console.error("ERRO VENDAS:", error);
-    statusBox.textContent = "Erro nas vendas: " + error.message;
-    return;
-  }
-
-  if (sales.error) {
-    statusBox.textContent = "Erro nas vendas: " + sales.error.message;
-    return;
-  }
-  
-    if (companies.error || projects.error || sales.error) {
+  if (companies.error) {
     statusBox.textContent =
-      "Erro ao consultar dados. Verifica as permissões e as tabelas.";
+      "Erro ao consultar empresas. Verifica as permissões e a tabela.";
     return;
   }
 
-  const totalSales = (sales.data || []).reduce(
+  const sales = readLocalRows("jalloh_sales_records_v1");
+  const projects = readLocalRows("jalloh_projects_v1");
+  const totalSales = sales.reduce(
     (sum, item) => sum + Number(item.total || 0), 0
   );
 
   document.getElementById("companiesCount").textContent =
     companies.count ?? 0;
   document.getElementById("projectsCount").textContent =
-    projects.count ?? 0;
+    projects.length;
   document.getElementById("salesTotal").textContent =
     totalSales.toLocaleString("pt-PT") + " FCFA";
 
   statusBox.textContent =
-    "Ligação ativa. Indicadores atualizados com dados do Supabase.";
+    "Ligação ativa. Empresas do Supabase; vendas e projetos deste navegador.";
 }
 
 waitForSupabase();

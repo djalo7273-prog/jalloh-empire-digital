@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#06101f">
 <title>ADMIN CONTROL | JALLOH EMPIRE</title>
 <link rel="stylesheet" href="assets/css/styles.css?v=3">
+<script src="assets/js/supabase-client.js" defer></script>
+<script src="assets/js/auth-guard.js" defer></script>
 <style>
 .admin-container{max-width:1000px;margin:25px auto;padding:16px}
 .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
@@ -21,7 +23,7 @@
 .admin-warning{border-left:4px solid #d6ad50;padding:12px;background:#17253a}
 </style>
 </head>
-<body>
+<body hidden>
 
 <header>
 <h1>JALLOH EMPIRE</h1>
@@ -31,11 +33,11 @@
 <main class="admin-container">
 
 <h2>Painel administrativo</h2>
-<p>Gestão de utilizadores, perfis, permissões e atividades.</p>
+<p>Registo local de utilizadores e atividades do navegador.</p>
 
 <div class="admin-card admin-warning">
 <strong>Nota de segurança:</strong>
-Este módulo é uma ferramenta administrativa local. Os dados ficam guardados neste navegador. Não constitui autenticação segura nem protege os restantes módulos.
+Este módulo não cria contas Supabase nem aplica permissões. Os dados ficam neste navegador e não controlam o acesso real; a gestão de utilizadores só deve ser ativada através de um serviço administrativo no servidor.
 </div>
 
 <section class="admin-grid">

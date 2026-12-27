@@ -8,6 +8,9 @@ if (diagnostico) diagnostico.textContent = "JavaScript carregado!";
   const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_1m7nb_MtYMu1NCEd6A4uVA_g5By0-6u";
 
+  window.JALLOH_SUPABASE_URL = SUPABASE_URL;
+  window.JALLOH_SUPABASE_PUBLISHABLE_KEY = SUPABASE_PUBLISHABLE_KEY;
+
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
     console.error("Configuração do Supabase incompleta.");
     return;
