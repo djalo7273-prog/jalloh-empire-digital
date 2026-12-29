@@ -10,153 +10,69 @@
   <script src="assets/js/supabase-client.js" defer></script>
   <script src="assets/js/auth-guard.js" defer></script>
   <style>
-    .project-container {
-      max-width: 1000px;
-      margin: 25px auto;
-      padding: 16px;
-    }
-    .project-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 12px;
-    }
-    .project-card {
-      background: #101e32;
-      border: 1px solid #34506d;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      color: white;
-      overflow-wrap: anywhere;
-    }
-    .project-card h2, .project-card h3 {
-      color: #d6ad50;
-    }
-    .project-value {
-      font-size: 23px;
-      font-weight: bold;
-    }
-    .project-form {
-      display: grid;
-      gap: 12px;
-    }
-    .project-form input,
-    .project-form textarea,
-    .project-form select,
-    .project-card select,
-    .project-card input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #34506d;
-      background: #071426;
-      color: white;
-      margin-top: 5px;
-    }
-    .project-form button,
-    .project-card button {
-      padding: 12px;
-      border: 0;
-      border-radius: 8px;
-      background: #d6ad50;
-      color: #071426;
-      font-weight: bold;
-      cursor: pointer;
-      margin: 5px 5px 5px 0;
-    }
-    .project-card .delete-button {
-      background: #a83c48;
-      color: white;
-    }
-    .project-progress {
-      height: 10px;
-      background: #263b54;
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-    .project-progress div {
-      height: 100%;
-      background: #d6ad50;
-    }
-    .project-meta {
-      color: #c1ccda;
-      font-size: 14px;
-    }
+    .project-container{max-width:1000px;margin:25px auto;padding:16px}
+    .project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+    .project-card{background:#101e32;border:1px solid #34506d;border-radius:12px;padding:16px;margin-bottom:14px;color:white;overflow-wrap:anywhere}
+    .project-card h2,.project-card h3{color:#d6ad50}
+    .project-value{font-size:23px;font-weight:bold}
+    .project-form{display:grid;gap:12px}
+    .project-form input,.project-form textarea,.project-form select,.project-card select,.project-card input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #34506d;background:#071426;color:white;margin-top:5px}
+    .project-form button,.project-card button{padding:12px;border:0;border-radius:8px;background:#d6ad50;color:#071426;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0}
+    .project-card .delete-button{background:#a83c48;color:white}
+    .project-progress{height:10px;background:#263b54;border-radius:10px;overflow:hidden;margin:10px 0}
+    .project-progress div{height:100%;background:#d6ad50}
+    .project-meta{color:#c1ccda;font-size:14px}
+    #message{padding:10px;border-radius:8px;margin:12px 0}
+    .error{background:#51252b;color:white}
+    .success{background:#173c32;color:white}
   </style>
 </head>
 <body hidden>
-
 <header>
   <h1>JALLOH EMPIRE</h1>
   <p>PROJECT CONTROL — GESTÃO DE PROJETOS</p>
 </header>
 
 <main class="project-container">
-
   <h2>Painel de projetos</h2>
   <p>Registo, acompanhamento de prazos, prioridades e progresso.</p>
+  <div id="message" role="status">A ligar à base de dados...</div>
 
   <section class="project-grid">
-    <div class="project-card">
-      <h3>Total de projetos</h3>
-      <div class="project-value" id="totalProjects">0</div>
-    </div>
-    <div class="project-card">
-      <h3>Em andamento</h3>
-      <div class="project-value" id="activeProjects">0</div>
-    </div>
-    <div class="project-card">
-      <h3>Concluídos</h3>
-      <div class="project-value" id="completedProjects">0</div>
-    </div>
-    <div class="project-card">
-      <h3>Em espera</h3>
-      <div class="project-value" id="pendingProjects">0</div>
-    </div>
+    <div class="project-card"><h3>Total de projetos</h3><div class="project-value" id="totalProjects">0</div></div>
+    <div class="project-card"><h3>Em andamento</h3><div class="project-value" id="activeProjects">0</div></div>
+    <div class="project-card"><h3>Concluídos</h3><div class="project-value" id="completedProjects">0</div></div>
+    <div class="project-card"><h3>Em espera</h3><div class="project-value" id="pendingProjects">0</div></div>
   </section>
 
   <section class="project-card">
     <h2>Registar novo projeto</h2>
-
     <form id="projectForm" class="project-form">
-      <label>
-        Nome do projeto
+      <label>Nome do projeto
         <input type="text" id="projectName" maxlength="100" required>
       </label>
-
-      <label>
-        Descrição
+      <label>Descrição
         <textarea id="projectDescription" rows="3" maxlength="1000"></textarea>
       </label>
-
-      <label>
-        Responsável
+      <label>Responsável
         <input type="text" id="projectResponsible" maxlength="100">
       </label>
-
-      <label>
-        Prioridade
-        <select id="projectPriority" required>
+      <label>Prioridade
+        <select id="projectPriority">
           <option value="Normal">Normal</option>
           <option value="Alta">Alta</option>
           <option value="Urgente">Urgente</option>
         </select>
       </label>
-
-      <label>
-        Prazo de conclusão
+      <label>Prazo de conclusão
         <input type="date" id="projectDeadline">
       </label>
-
-      <button type="submit">Registar projeto</button>
+      <button type="submit" id="saveButton">Registar projeto</button>
     </form>
   </section>
 
   <section class="project-card">
     <h2>Lista de projetos</h2>
-
     <label for="projectFilter">Filtrar por estado:</label>
     <select id="projectFilter">
       <option value="Todos">Todos</option>
@@ -165,126 +81,111 @@
       <option value="Em espera">Em espera</option>
       <option value="Concluído">Concluído</option>
     </select>
-
     <div id="projectList">A carregar projetos...</div>
   </section>
-
 </main>
 
 <footer>
   JALLOH EMPIRE DIGITAL © 2026
-  <p>PROJECT CONTROL — Protótipo em desenvolvimento</p>
+  <p>PROJECT CONTROL — Supabase</p>
 </footer>
 
 <script>
 "use strict";
 
-const PROJECT_KEY = "jalloh_projects_v1";
+const form = document.getElementById("projectForm");
+const list = document.getElementById("projectList");
+const filter = document.getElementById("projectFilter");
+const message = document.getElementById("message");
+const saveButton = document.getElementById("saveButton");
 
-const projectForm = document.getElementById("projectForm");
-const projectList = document.getElementById("projectList");
-const projectFilter = document.getElementById("projectFilter");
+let projects = [];
+let currentUser = null;
+let database = null;
+let busy = false;
 
-function getProjects() {
-  try {
-    const data = JSON.parse(localStorage.getItem(PROJECT_KEY) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    console.error("Erro ao ler projetos:", error);
-    return [];
-  }
+function showMessage(text, error = false) {
+  message.textContent = text;
+  message.className = error ? "error" : "success";
 }
 
-function saveProjects(projects) {
-  localStorage.setItem(PROJECT_KEY, JSON.stringify(projects));
+function makeText(tag, value, className) {
+  const el = document.createElement(tag);
+  el.textContent = value || "";
+  if (className) el.className = className;
+  return el;
 }
 
-function updateProjectSummary(projects) {
+function updateSummary() {
   document.getElementById("totalProjects").textContent = projects.length;
-
   document.getElementById("activeProjects").textContent =
     projects.filter(p => p.status === "Em andamento").length;
-
   document.getElementById("completedProjects").textContent =
     projects.filter(p => p.status === "Concluído").length;
-
   document.getElementById("pendingProjects").textContent =
     projects.filter(p => p.status === "Em espera").length;
 }
 
-function createText(tag, text, className) {
-  const element = document.createElement(tag);
-  element.textContent = text || "";
-  if (className) element.className = className;
-  return element;
+async function loadProjects() {
+  const { data, error } = await database
+    .from("projects")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  projects = data || [];
+  renderProjects();
 }
 
-function showProjects() {
-  const projects = getProjects();
-  const filter = projectFilter.value;
+function renderProjects() {
+  updateSummary();
+  list.replaceChildren();
 
-  updateProjectSummary(projects);
-  projectList.replaceChildren();
-
-  const visibleProjects = projects.filter(project =>
-    filter === "Todos" || project.status === filter
+  const selected = filter.value;
+  const visible = projects.filter(p =>
+    selected === "Todos" || p.status === selected
   );
 
-  if (visibleProjects.length === 0) {
-    projectList.textContent = "Ainda não existem projetos nesta categoria.";
+  if (!visible.length) {
+    list.textContent = "Ainda não existem projetos nesta categoria.";
     return;
   }
 
-  visibleProjects.forEach(project => {
+  visible.forEach(project => {
     const card = document.createElement("article");
     card.className = "project-card";
 
-    card.appendChild(createText("h3", project.name));
+    card.appendChild(makeText("h3", project.name));
 
     if (project.description) {
-      card.appendChild(createText("p", project.description));
+      card.appendChild(makeText("p", project.description));
     }
 
-    card.appendChild(createText(
-      "p",
-      "Responsável: " + (project.responsible || "Não definido"),
-      "project-meta"
+    card.appendChild(makeText(
+      "p", "Responsável: " + (project.responsible || "Não definido"), "project-meta"
+    ));
+    card.appendChild(makeText(
+      "p", "Prioridade: " + project.priority, "project-meta"
+    ));
+    card.appendChild(makeText(
+      "p", "Prazo: " + (project.due_date || "Não definido"), "project-meta"
+    ));
+    card.appendChild(makeText(
+      "p", "Estado: " + project.status, "project-meta"
     ));
 
-    card.appendChild(createText(
-      "p",
-      "Prioridade: " + project.priority,
-      "project-meta"
-    ));
+    const progress = Number(project.progress || 0);
+    card.appendChild(makeText("p", "Progresso: " + progress + "%"));
 
-    card.appendChild(createText(
-      "p",
-      "Prazo: " + (project.deadline || "Não definido"),
-      "project-meta"
-    ));
+    const bar = document.createElement("div");
+    bar.className = "project-progress";
+    const fill = document.createElement("div");
+    fill.style.width = progress + "%";
+    bar.appendChild(fill);
+    card.appendChild(bar);
 
-    card.appendChild(createText(
-      "p",
-      "Estado: " + project.status,
-      "project-meta"
-    ));
-
-    const progressLabel = createText(
-      "p",
-      "Progresso: " + (project.progress || 0) + "%"
-    );
-    card.appendChild(progressLabel);
-
-    const progressBar = document.createElement("div");
-    progressBar.className = "project-progress";
-
-    const progressFill = document.createElement("div");
-    progressFill.style.width = (project.progress || 0) + "%";
-
-    progressBar.appendChild(progressFill);
-    card.appendChild(progressBar);
-
-    const statusLabel = createText("label", "Alterar estado");
+    const statusLabel = makeText("label", "Alterar estado");
     const statusSelect = document.createElement("select");
 
     ["Planeado", "Em andamento", "Em espera", "Concluído"].forEach(status => {
@@ -295,8 +196,11 @@ function showProjects() {
     });
 
     statusSelect.value = project.status;
-    statusSelect.addEventListener("change", () => {
-      updateProject(project.id, { status: statusSelect.value });
+    statusSelect.addEventListener("change", async () => {
+      const newStatus = statusSelect.value;
+      const changes = { status: newStatus };
+      if (newStatus === "Concluído") changes.progress = 100;
+      await updateProject(project.id, changes);
     });
 
     statusLabel.appendChild(statusSelect);
@@ -307,53 +211,54 @@ function showProjects() {
     progressInput.min = "0";
     progressInput.max = "100";
     progressInput.step = "5";
-    progressInput.value = project.progress || 0;
+    progressInput.value = progress;
     progressInput.setAttribute("aria-label", "Progresso do projeto");
 
-    progressInput.addEventListener("change", () => {
-      updateProject(project.id, {
+    progressInput.addEventListener("change", async () => {
+      await updateProject(project.id, {
         progress: Number(progressInput.value)
       });
     });
-
     card.appendChild(progressInput);
 
-    const editButton = createText("button", "Editar dados");
-    editButton.type = "button";
-    editButton.addEventListener("click", () => editProject(project.id));
-    card.appendChild(editButton);
+    const edit = makeText("button", "Editar dados");
+    edit.type = "button";
+    edit.addEventListener("click", () => editProject(project));
+    card.appendChild(edit);
 
-    const deleteButton = createText("button", "Eliminar");
-    deleteButton.type = "button";
-    deleteButton.className = "delete-button";
-    deleteButton.addEventListener("click", () => deleteProject(project.id));
-    card.appendChild(deleteButton);
+    const remove = makeText("button", "Eliminar");
+    remove.type = "button";
+    remove.className = "delete-button";
+    remove.addEventListener("click", () => deleteProject(project.id));
+    card.appendChild(remove);
 
-    projectList.appendChild(card);
+    list.appendChild(card);
   });
 }
 
-function updateProject(id, changes) {
-  const projects = getProjects();
-  const updated = projects.map(project =>
-    String(project.id) === String(id)
-      ? { ...project, ...changes }
-      : project
-  );
+async function updateProject(id, changes) {
+  if (busy) return;
+  busy = true;
 
-  saveProjects(updated);
-  showProjects();
+  try {
+    const { error } = await database
+      .from("projects")
+      .update({ ...changes, updated_at: new Date().toISOString() })
+      .eq("id", id);
+
+    if (error) throw error;
+    await loadProjects();
+    showMessage("Projeto atualizado com sucesso.");
+  } catch (error) {
+    showMessage("Erro ao atualizar: " + error.message, true);
+  } finally {
+    busy = false;
+  }
 }
 
-function editProject(id) {
-  const projects = getProjects();
-  const project = projects.find(p => String(p.id) === String(id));
-
-  if (!project) return;
-
+async function editProject(project) {
   const name = prompt("Nome do projeto:", project.name);
   if (name === null) return;
-
   if (!name.trim()) {
     alert("O nome do projeto é obrigatório.");
     return;
@@ -365,74 +270,104 @@ function editProject(id) {
   const responsible = prompt("Responsável:", project.responsible || "");
   if (responsible === null) return;
 
-  const updated = projects.map(p =>
-    String(p.id) === String(id)
-      ? {
-          ...p,
-          name: name.trim(),
-          description: description.trim(),
-          responsible: responsible.trim()
-        }
-      : p
-  );
+  const priority = prompt("Prioridade (Normal, Alta ou Urgente):", project.priority || "Normal");
+  if (priority === null) return;
 
-  saveProjects(updated);
-  showProjects();
-}
-
-function deleteProject(id) {
-  if (!confirm("Tens a certeza de que queres eliminar este projeto?")) {
+  if (!["Normal", "Alta", "Urgente"].includes(priority.trim())) {
+    alert("Prioridade inválida. Usa Normal, Alta ou Urgente.");
     return;
   }
 
-  const projects = getProjects().filter(
-    project => String(project.id) !== String(id)
-  );
-
-  saveProjects(projects);
-  showProjects();
+  await updateProject(project.id, {
+    name: name.trim(),
+    description: description.trim(),
+    responsible: responsible.trim(),
+    priority: priority.trim()
+  });
 }
 
-projectForm.addEventListener("submit", event => {
+async function deleteProject(id) {
+  if (!confirm("Tens a certeza de que queres eliminar este projeto?")) return;
+  if (busy) return;
+
+  busy = true;
+  try {
+    const { error } = await database.from("projects").delete().eq("id", id);
+    if (error) throw error;
+    await loadProjects();
+    showMessage("Projeto eliminado.");
+  } catch (error) {
+    showMessage("Erro ao eliminar: " + error.message, true);
+  } finally {
+    busy = false;
+  }
+}
+
+form.addEventListener("submit", async event => {
   event.preventDefault();
+  if (busy) return;
 
   const name = document.getElementById("projectName").value.trim();
-
   if (!name) {
     alert("Indica o nome do projeto.");
     return;
   }
 
-  const project = {
-    id: Date.now(),
-    name: name,
-    description: document.getElementById("projectDescription").value.trim(),
-    responsible: document.getElementById("projectResponsible").value.trim(),
-    priority: document.getElementById("projectPriority").value,
-    deadline: document.getElementById("projectDeadline").value,
-    status: "Planeado",
-    progress: 0,
-    createdAt: new Date().toISOString()
-  };
-
-  const projects = getProjects();
-  projects.push(project);
+  busy = true;
+  saveButton.disabled = true;
 
   try {
-    saveProjects(projects);
-    projectForm.reset();
-    showProjects();
-    alert("Projeto registado com sucesso.");
+    const project = {
+      owner_id: currentUser.id,
+      name,
+      description: document.getElementById("projectDescription").value.trim(),
+      responsible: document.getElementById("projectResponsible").value.trim(),
+      priority: document.getElementById("projectPriority").value,
+      due_date: document.getElementById("projectDeadline").value || null,
+      status: "Planeado",
+      progress: 0
+    };
+
+    const { error } = await database.from("projects").insert(project);
+    if (error) throw error;
+
+    form.reset();
+    await loadProjects();
+    showMessage("Projeto registado com sucesso.");
   } catch (error) {
-    alert("Não foi possível guardar o projeto neste navegador.");
-    console.error(error);
+    showMessage("Não foi possível registar: " + error.message, true);
+  } finally {
+    busy = false;
+    saveButton.disabled = false;
   }
 });
 
-projectFilter.addEventListener("change", showProjects);
+filter.addEventListener("change", renderProjects);
 
-showProjects();
+async function startProjectControl() {
+  if (!window.jallohSupabase) return;
+
+  database = window.jallohSupabase;
+
+  try {
+    const { data, error } = await database.auth.getUser();
+    if (error) throw error;
+    if (!data.user) throw new Error("Sessão não encontrada. Entra novamente.");
+
+    currentUser = data.user;
+    await loadProjects();
+    showMessage("Ligação ao Supabase ativa. Projetos sincronizados.");
+  } catch (error) {
+    showMessage("Erro de ligação: " + error.message, true);
+    list.textContent = "Não foi possível carregar os projetos.";
+  }
+}
+
+if (window.jallohSupabase) {
+  startProjectControl();
+} else {
+  window.addEventListener("jalloh-supabase-ready", startProjectControl, { once: true });
+}
 </script>
-
 </body>
 </html>
