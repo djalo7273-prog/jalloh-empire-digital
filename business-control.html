@@ -813,15 +813,28 @@ loadStockProducts();
 updatePreview();
 
 async function revealExistingSession() {
-  const {data, error} = await window.jallohSupabase.auth.getSession();
+  const { data, error } =
+    await window.jallohSupabase.auth.getSession();
+
   if (error) {
-    loginStatus.textContent = "Erro ao verificar a sessão: " + error.message;
+    loginStatus.textContent =
+      "Erro ao verificar a sessão: " + error.message;
     return;
   }
-  if (!data.session) return;
 
-  document.getElementById("loginPanel").hidden = true;
-  document.querySelector("header").hidden = false;
-  document.querySelector("main").hidden = false;
-  document.querySelector("footer").hidden = false;
-}</script>
+  const next = new URLSearchParams(
+    window.location.search
+  ).get("next");
+
+  if (data.session) {
+    if (next === "project-control.html") {
+      window.location.replace("project-control.html");
+      return;
+    }
+
+    document.getElementById("loginPanel").hidden = true;
+    document.querySelector("header").hidden = false;
+    document.querySelector("main").hidden = false;
+    document.querySelector("footer").hidden = false;
+  }
+}
